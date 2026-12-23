@@ -1,16 +1,12 @@
-## Hi there 👋
-
-<!--
-**atelji/Atelji** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hyun Ji Song</title>
+</head>
+<body style="background:#FAF8F3; color:#2F3B33; font-family:serif; text-align:center; padding:80px 20px">
+  <h1>Hyun Ji Song</h1>
+  <p>My enchanted portfolio is coming soon ✨</p>
+</body>
+</html>
