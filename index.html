@@ -16,6 +16,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Ambient Stars & Cursor Shimmer Canvas -->
+  <canvas id="gladeCanvas" aria-hidden="true"></canvas>
+
   <!-- Navigation -->
   <header class="navbar">
     <div class="container nav-inner">
@@ -33,6 +36,9 @@
         <a href="#works">Works</a>
         <a href="#process">Process</a>
         <a href="#about">About</a>
+        <button id="themeToggle" class="theme-toggle-btn" type="button" aria-label="Toggle moonlit or daylight theme">
+          🌙 Moonlit
+        </button>
       </nav>
     </div>
   </header>
@@ -42,13 +48,13 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-content">
-          <p class="eyebrow"> SongHyunJi's Atelier - Atelji</p>
+          <p class="eyebrow">SongHyunJi's Atelier - Atelji</p>
           <h1 class="hero-title">Hyun Ji Song</h1>
           <p class="hero-subtitle">AI art for worlds unseen.</p>
           <p class="hero-description">
             A collection of imagined places, quiet wonders, and the things that grow between them.
           </p>
-          <a href="#works" class="btn-primary">
+          <a href="#works" class="btn-primary" onclick="playChime(659.25)">
             <span>Enter the forest</span>
             <span class="btn-arrow" aria-hidden="true">↗</span>
           </a>
@@ -74,8 +80,8 @@
           <p class="section-subtitle">Four collections from the far side of the veil.</p>
         </div>
 
-                <div class="gallery-grid">
-          <a href="birch-and-bone.html" class="work-card">
+        <div class="gallery-grid">
+          <a href="birch-and-bone.html" class="work-card" onclick="playChime()">
             <div class="arch-frame card-arch">
               <img src="assets/series-birch.png" alt="Birch & Bone illustration" />
             </div>
@@ -84,7 +90,7 @@
             <p class="card-desc">Where the white woods dream.</p>
           </a>
 
-          <a href="lunar-herbarium.html" class="work-card">
+          <a href="lunar-herbarium.html" class="work-card" onclick="playChime()">
             <div class="arch-frame card-arch">
               <img src="assets/series-lunar.png" alt="Lunar Herbarium illustration" />
             </div>
@@ -93,7 +99,7 @@
             <p class="card-desc">Botanicals for the moonlit hours.</p>
           </a>
 
-          <a href="the-quiet-court.html" class="work-card">
+          <a href="the-quiet-court.html" class="work-card" onclick="playChime()">
             <div class="arch-frame card-arch">
               <img src="assets/series-court.png" alt="The Quiet Court illustration" />
             </div>
@@ -102,7 +108,7 @@
             <p class="card-desc">Portraits of a forgotten realm.</p>
           </a>
 
-          <a href="elsewhere-atlas.html" class="work-card">
+          <a href="elsewhere-atlas.html" class="work-card" onclick="playChime()">
             <div class="arch-frame card-arch">
               <img src="assets/series-atlas.png" alt="Elsewhere Atlas illustration" />
             </div>
@@ -188,5 +194,155 @@
       </div>
     </footer>
   </main>
+
+  <!-- Interactive Stars, Cursor Shimmers, Theme Toggle & Chimes -->
+  <script>
+    // --- 1. MOONLIT / DAYLIGHT THEME TOGGLE ---
+    const themeToggle = document.getElementById('themeToggle');
+    let isMoonlit = false; // Starts in your default Daylight/Misty Whitewood look
+
+    themeToggle.addEventListener('click', () => {
+      isMoonlit = !isMoonlit;
+      document.documentElement.setAttribute('data-theme', isMoonlit ? 'moonlit' : 'daylight');
+      themeToggle.textContent = isMoonlit ? '☀️ Daylight' : '🌙 Moonlit';
+      playChime(isMoonlit ? 523.25 : 659.25);
+    });
+
+    // --- 2. WEB AUDIO API WIND CHIMES ---
+    let audioCtx = null;
+
+    function playChime(baseFreq = null) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+      const now = audioCtx.currentTime;
+      const notes = baseFreq ? [baseFreq] : [
+        scale[Math.floor(Math.random() * scale.length)],
+        scale[Math.floor(Math.random() * scale.length)]
+      ];
+
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.14);
+
+        gain.gain.setValueAtTime(0.0001, now + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + i * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 1.8);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 1.9);
+      });
+    }
+
+    // --- 3. MOVING STARS & CURSOR SHIMMER TRAIL ---
+    const canvas = document.getElementById('gladeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const stars = Array.from({ length: 65 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2 + 0.8,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25 - 0.08,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.03 + 0.01
+    }));
+
+    const shimmers = [];
+
+    window.addEventListener('mousemove', (e) => {
+      for (let i = 0; i < 2; i++) {
+        shimmers.push({
+          x: e.clientX + (Math.random() - 0.5) * 14,
+          y: e.clientY + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: Math.random() * -0.9 - 0.2,
+          size: Math.random() * 4 + 2,
+          alpha: 1,
+          decay: Math.random() * 0.025 + 0.015
+        });
+      }
+    });
+
+    function drawSparkle(x, y, size, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.quadraticCurveTo(0, 0, size, 0);
+      ctx.quadraticCurveTo(0, 0, 0, size);
+      ctx.quadraticCurveTo(0, 0, -size, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -size);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      const starColor = isMoonlit ? '#f8e3a3' : '#b89ea9';
+      const shimmerColor = isMoonlit ? '#ffe8b6' : '#c995a8';
+
+      stars.forEach((s) => {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.phase += s.speed;
+
+        if (s.x < 0) s.x = width;
+        if (s.x > width) s.x = 0;
+        if (s.y < 0) s.y = height;
+        if (s.y > height) s.y = 0;
+
+        const twinkle = 0.3 + Math.sin(s.phase) * 0.35 + 0.25;
+        ctx.save();
+        ctx.globalAlpha = twinkle;
+        ctx.fillStyle = starColor;
+        ctx.shadowBlur = isMoonlit ? 10 : 6;
+        ctx.shadowColor = starColor;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      for (let i = shimmers.length - 1; i >= 0; i--) {
+        const p = shimmers[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          shimmers.splice(i, 1);
+        } else {
+          drawSparkle(p.x, p.y, p.size, shimmerColor, p.alpha);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
 </body>
 </html>
