@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pressed Herbarium — Whitewood</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gladeCanvas" aria-hidden="true"></canvas>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">Whitewood</a>
+      <nav class="nav-links">
+        <a href="index.html#map">Map</a>
+        <a href="fountain.html">Fountain</a>
+        <a href="mirror.html">Mirror</a>
+        <a href="menagerie.html">Menagerie</a>
+        <button id="themeToggle" class="theme-toggle-btn" type="button">🌙 Moonlit</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="realm-page container">
+    <a href="index.html#map" class="back-link">← Back to the Clearing</a>
+    <div class="section-header">
+      <p class="eyebrow">Realm IV</p>
+      <h1 class="section-title">The Pressed Herbarium</h1>
+      <p class="section-subtitle">Drag the botanical specimens to arrange your own field journal.</p>
+    </div>
+
+    <div id="board" class="herbarium-board">
+      <div class="specimen" style="top: 40px; left: 40px;">
+        <div class="specimen-icon">🪷</div>
+        <h3 class="card-title">Pink Lotus</h3>
+        <p class="card-desc">Pond Bloom</p>
+      </div>
+      <div class="specimen" style="top: 80px; left: 260px;">
+        <div class="specimen-icon">🌿</div>
+        <h3 class="card-title">Wood Fern</h3>
+        <p class="card-desc">Shade Frond</p>
+      </div>
+      <div class="specimen" style="top: 180px; left: 120px;">
+        <div class="specimen-icon">🌸</div>
+        <h3 class="card-title">Briar Rose</h3>
+        <p class="card-desc">Lantern Vine</p>
+      </div>
+      <div class="specimen" style="top: 120px; left: 480px;">
+        <div class="specimen-icon">🪻</div>
+        <h3 class="card-title">Foxglove</h3>
+        <p class="card-desc">Dusk Bell</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="glade.js"></script>
+  <script>
+    const board = document.getElementById('board');
+    document.querySelectorAll('.specimen').forEach((el) => {
+      let dragging = false, offsetX = 0, offsetY = 0;
+
+      el.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        const rect = el.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        el.setPointerCapture(e.pointerId);
+        playChime(659.25);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const bRect = board.getBoundingClientRect();
+        el.style.left = `${e.clientX - bRect.left - offsetX}px`;
+        el.style.top = `${e.clientY - bRect.top - offsetY}px`;
+      });
+
+      el.addEventListener('pointerup', () => {
+        dragging = false;
+      });
+    });
+  </script>
+</body>
+</html>

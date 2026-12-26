@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirror of Reflections — Whitewood</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gladeCanvas" aria-hidden="true"></canvas>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">Whitewood</a>
+      <nav class="nav-links">
+        <a href="index.html#map">Map</a>
+        <a href="fountain.html">Fountain</a>
+        <a href="menagerie.html">Menagerie</a>
+        <a href="herbarium.html">Herbarium</a>
+        <button id="themeToggle" class="theme-toggle-btn" type="button">🌙 Moonlit</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="realm-page container">
+    <a href="index.html#map" class="back-link">← Back to the Clearing</a>
+    <div class="section-header">
+      <p class="eyebrow">Realm II</p>
+      <h1 class="section-title">The Mirror of Reflections</h1>
+      <p class="section-subtitle">Tap the glass to turn the chime and reveal a new reflection.</p>
+    </div>
+
+    <div class="mirror-frame">
+      <div id="mirror" class="mirror-glass">
+        <p id="mirrorQuote" class="mirror-quote">"You are both the wanderer and the lantern."</p>
+        <span class="eyebrow">Tap to reflect</span>
+      </div>
+    </div>
+  </main>
+
+  <script src="glade.js"></script>
+  <script>
+    const quotes = [
+      "“You are both the wanderer and the lantern.”",
+      "“Softness is not fragility; even mist reshapes the mountain.”",
+      "“Every unfinished sketch holds a door waiting to open.”",
+      "“Listen to what stays quiet when the wind settles.”"
+    ];
+    const mirror = document.getElementById('mirror');
+    const quoteEl = document.getElementById('mirrorQuote');
+
+    mirror.addEventListener('click', () => {
+      quoteEl.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+      playChime();
+    });
+  </script>
+</body>
+</html>
