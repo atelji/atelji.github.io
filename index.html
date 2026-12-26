@@ -13,8 +13,10 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Ambient Stars & Cursor Shimmer Canvas -->
   <canvas id="gladeCanvas" aria-hidden="true"></canvas>
 
+  <!-- Navigation -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="index.html" class="brand">
@@ -37,99 +39,97 @@
   </header>
 
   <main>
-    <!-- Hero -->
- <!-- Interactive Archipelago Map Hero -->
-<section class="map-hero" id="top-map">
-  <!-- Floating Name & Description at the Top -->
-  <div class="map-hero-overlay">
-    <p class="eyebrow">SongHyunJi's Atelier - Atelji</p>
-    <h1 class="map-hero-title">Hyun Ji Song</h1>
-    <p class="map-hero-subtitle">AI art for worlds unseen.</p>
-    <p class="map-hero-desc">
-      A collection of imagined places, quiet wonders, and the things that grow between them.
-    </p>
-    <a href="#map" class="btn-primary" onclick="playChime(659.25)">
-      <span>Enter the forest</span>
-      <span class="btn-arrow" aria-hidden="true">↓</span>
-    </a>
-  </div>
+    <!-- Interactive Archipelago Map Hero -->
+    <section class="map-hero" id="top-map">
+      <!-- Floating Name & Description at the Top -->
+      <div class="map-hero-overlay">
+        <p class="eyebrow">SongHyunJi's Atelier - Atelji</p>
+        <h1 class="map-hero-title">Hyun Ji Song</h1>
+        <p class="map-hero-subtitle">AI art for worlds unseen.</p>
+        <p class="map-hero-desc">
+          A collection of imagined places, quiet wonders, and the things that grow between them.
+        </p>
+        <a href="#map" class="btn-primary" onclick="playChime(659.25)">
+          <span>Enter the forest</span>
+          <span class="btn-arrow" aria-hidden="true">↓</span>
+        </a>
+      </div>
 
-  <!-- Map Stage (Separate Sea, Islands, Objects, Weather) -->
-  <div id="map-stage" class="map-stage">
-    <canvas id="sea-canvas" class="map-layer"></canvas>
+      <!-- Map Stage (Separate Sea, Islands, Objects, Weather) -->
+      <div id="map-stage" class="map-stage">
+        <canvas id="sea-canvas" class="map-layer"></canvas>
 
-    <svg id="terrain-svg" class="map-layer" viewBox="0 0 1400 850" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <filter id="watercolor-edge" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" />
-        </filter>
-        <radialGradient id="land-grad-main" cx="46%" cy="38%" r="62%">
-          <stop offset="0%" stop-color="#f0e7db" />
-          <stop offset="32%" stop-color="#d2e0c8" />
-          <stop offset="68%" stop-color="#a8c9a8" />
-          <stop offset="100%" stop-color="#87ab90" />
-        </radialGradient>
-        <radialGradient id="land-blush" cx="35%" cy="32%" r="35%">
-          <stop offset="0%" stop-color="#efd4d8" stop-opacity="0.72" />
-          <stop offset="100%" stop-color="#efd4d8" stop-opacity="0" />
-        </radialGradient>
-        <linearGradient id="shore-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#e9dfc7" />
-          <stop offset="100%" stop-color="#c3b494" />
-        </linearGradient>
-      </defs>
+        <svg id="terrain-svg" class="map-layer" viewBox="0 0 1400 850" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <filter id="watercolor-edge" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" />
+            </filter>
+            <radialGradient id="land-grad-main" cx="46%" cy="38%" r="62%">
+              <stop offset="0%" stop-color="#f0e7db" />
+              <stop offset="32%" stop-color="#d2e0c8" />
+              <stop offset="68%" stop-color="#a8c9a8" />
+              <stop offset="100%" stop-color="#87ab90" />
+            </radialGradient>
+            <radialGradient id="land-blush" cx="35%" cy="32%" r="35%">
+              <stop offset="0%" stop-color="#efd4d8" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#efd4d8" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="shore-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e9dfc7" />
+              <stop offset="100%" stop-color="#c3b494" />
+            </linearGradient>
+          </defs>
 
-      <!-- Shallow water glow -->
-      <g filter="url(#watercolor-edge)" opacity="0.7">
-        <path d="M120,380 C160,260 320,210 520,220 C670,225 760,200 910,205 C1100,215 1290,265 1300,400 C1310,510 1240,610 1120,655 C1010,695 930,620 885,560 C840,500 790,465 695,465 C600,465 535,515 470,585 C405,655 260,670 175,600 C105,540 90,465 120,380 Z"
-              fill="#b8ecec" opacity="0.55" />
-        <ellipse cx="1155" cy="690" rx="145" ry="90" fill="#b8ecec" opacity="0.5" />
-      </g>
+          <!-- Shallow water glow -->
+          <g filter="url(#watercolor-edge)" opacity="0.7">
+            <path d="M120,380 C160,260 320,210 520,220 C670,225 760,200 910,205 C1100,215 1290,265 1300,400 C1310,510 1240,610 1120,655 C1010,695 930,620 885,560 C840,500 790,465 695,465 C600,465 535,515 470,585 C405,655 260,670 175,600 C105,540 90,465 120,380 Z"
+                  fill="#b8ecec" opacity="0.55" />
+            <ellipse cx="1155" cy="690" rx="145" ry="90" fill="#b8ecec" opacity="0.5" />
+          </g>
 
-      <!-- Main Central Island -->
-      <g filter="url(#watercolor-edge)">
-        <path d="M150,390 C185,280 330,235 510,242 C660,248 745,222 895,228 C1080,236 1255,280 1265,398 C1274,498 1210,590 1105,632 C1008,670 945,602 900,542 C858,486 798,442 695,442 C590,442 528,498 465,565 C400,635 275,642 195,582 C132,535 122,462 150,390 Z"
-              fill="url(#shore-grad)" stroke="#6f7d6e" stroke-width="2.2" />
-        <path d="M162,385 C195,286 335,244 510,250 C658,255 745,230 892,236 C1070,244 1240,285 1250,394 C1258,488 1198,576 1098,616 C1005,652 948,588 905,530 C862,472 798,428 695,428 C588,428 525,484 462,550 C400,615 280,624 205,568 C145,522 135,455 162,385 Z"
-              fill="url(#land-grad-main)" />
-        <ellipse cx="485" cy="340" rx="235" ry="125" fill="url(#land-blush)" />
-        <path d="M235,515 Q340,455 470,415 T695,405 T935,445 T1130,520"
-              fill="none" stroke="#efe6d4" stroke-width="11" stroke-linecap="round" opacity="0.72" />
-        <ellipse cx="265" cy="368" rx="44" ry="20" fill="#89cbd1" stroke="#6f9ea3" stroke-width="1.2" opacity="0.88" />
-      </g>
+          <!-- Main Central Island -->
+          <g filter="url(#watercolor-edge)">
+            <path d="M150,390 C185,280 330,235 510,242 C660,248 745,222 895,228 C1080,236 1255,280 1265,398 C1274,498 1210,590 1105,632 C1008,670 945,602 900,542 C858,486 798,442 695,442 C590,442 528,498 465,565 C400,635 275,642 195,582 C132,535 122,462 150,390 Z"
+                  fill="url(#shore-grad)" stroke="#6f7d6e" stroke-width="2.2" />
+            <path d="M162,385 C195,286 335,244 510,250 C658,255 745,230 892,236 C1070,244 1240,285 1250,394 C1258,488 1198,576 1098,616 C1005,652 948,588 905,530 C862,472 798,428 695,428 C588,428 525,484 462,550 C400,615 280,624 205,568 C145,522 135,455 162,385 Z"
+                  fill="url(#land-grad-main)" />
+            <ellipse cx="485" cy="340" rx="235" ry="125" fill="url(#land-blush)" />
+            <path d="M235,515 Q340,455 470,415 T695,405 T935,445 T1130,520"
+                  fill="none" stroke="#efe6d4" stroke-width="11" stroke-linecap="round" opacity="0.72" />
+            <ellipse cx="265" cy="368" rx="44" ry="20" fill="#89cbd1" stroke="#6f9ea3" stroke-width="1.2" opacity="0.88" />
+          </g>
 
-      <!-- Southeastern Blossom Islet -->
-      <g filter="url(#watercolor-edge)">
-        <path d="M1040,685 C1048,635 1110,612 1175,618 C1245,624 1280,660 1272,705 C1264,748 1205,770 1135,762 C1068,754 1032,728 1040,685 Z"
-              fill="url(#shore-grad)" stroke="#6f7d6e" stroke-width="2" />
-        <path d="M1050,682 C1057,640 1114,620 1174,625 C1238,631 1268,662 1260,702 C1252,740 1198,758 1136,751 C1075,744 1042,720 1050,682 Z"
-              fill="url(#land-grad-main)" />
-        <ellipse cx="1155" cy="685" rx="95" ry="50" fill="url(#land-blush)" />
-      </g>
-    </svg>
+          <!-- Southeastern Blossom Islet -->
+          <g filter="url(#watercolor-edge)">
+            <path d="M1040,685 C1048,635 1110,612 1175,618 C1245,624 1280,660 1272,705 C1264,748 1205,770 1135,762 C1068,754 1032,728 1040,685 Z"
+                  fill="url(#shore-grad)" stroke="#6f7d6e" stroke-width="2" />
+            <path d="M1050,682 C1057,640 1114,620 1174,625 C1238,631 1268,662 1260,702 C1252,740 1198,758 1136,751 C1075,744 1042,720 1050,682 Z"
+                  fill="url(#land-grad-main)" />
+            <ellipse cx="1155" cy="685" rx="95" ry="50" fill="url(#land-blush)" />
+          </g>
+        </svg>
 
-    <div id="objects-layer" class="map-layer"></div>
-    <canvas id="weather-canvas" class="map-layer"></canvas>
-    <div class="map-vignette map-layer"></div>
-  </div>
+        <div id="objects-layer" class="map-layer"></div>
+        <canvas id="weather-canvas" class="map-layer"></canvas>
+        <div class="map-vignette map-layer"></div>
+      </div>
 
-  <!-- Minimal Bottom Toolbar for Editing/Toggling -->
-  <div class="map-toolbar">
-    <button type="button" onclick="addItem('castle')">+ Castle</button>
-    <button type="button" onclick="addItem('house')">+ House</button>
-    <button type="button" onclick="addItem('pine')">+ Pine</button>
-    <button type="button" onclick="addItem('blossom')">+ Blossom</button>
-    <button type="button" onclick="addItem('ship')">+ Ship</button>
-    <span class="toolbar-sep"></span>
-    <button type="button" class="danger" onclick="deleteSelected()">Delete</button>
-    <button type="button" onclick="exportLayout()">Copy JSON</button>
-    <span class="toolbar-sep"></span>
-    <button type="button" id="btn-waves" class="active" onclick="toggleLayer('waves')">Waves</button>
-    <button type="button" id="btn-weather" class="active" onclick="toggleLayer('weather')">Weather</button>
-  </div>
-</section>
-
+      <!-- Minimal Bottom Toolbar for Editing/Toggling -->
+      <div class="map-toolbar">
+        <button type="button" onclick="addItem('castle')">+ Castle</button>
+        <button type="button" onclick="addItem('house')">+ House</button>
+        <button type="button" onclick="addItem('pine')">+ Pine</button>
+        <button type="button" onclick="addItem('blossom')">+ Blossom</button>
+        <button type="button" onclick="addItem('ship')">+ Ship</button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="danger" onclick="deleteSelected()">Delete</button>
+        <button type="button" onclick="exportLayout()">Copy JSON</button>
+        <span class="toolbar-sep"></span>
+        <button type="button" id="btn-waves" class="active" onclick="toggleLayer('waves')">Waves</button>
+        <button type="button" id="btn-weather" class="active" onclick="toggleLayer('weather')">Weather</button>
+      </div>
+    </section>
 
     <!-- Adventure Land Map -->
     <section id="map" class="map-section">
@@ -178,100 +178,4 @@
         <div class="section-header">
           <p class="eyebrow">01 / The Gallery</p>
           <h2 class="section-title">Enchanted Works</h2>
-          <p class="section-subtitle">Four collections from the far side of the veil.</p>
-        </div>
-
-        <div class="gallery-grid">
-          <a href="birch-and-bone.html" class="work-card" onclick="playChime()">
-            <div class="arch-frame card-arch"><img src="assets/series-birch.png" alt="Birch & Bone illustration" /></div>
-            <p class="card-meta">Series I</p>
-            <h3 class="card-title">Birch &amp; Bone</h3>
-            <p class="card-desc">Where the white woods dream.</p>
-          </a>
-          <a href="lunar-herbarium.html" class="work-card" onclick="playChime()">
-            <div class="arch-frame card-arch"><img src="assets/series-lunar.png" alt="Lunar Herbarium illustration" /></div>
-            <p class="card-meta">Series II</p>
-            <h3 class="card-title">Lunar Herbarium</h3>
-            <p class="card-desc">Botanicals for the moonlit hours.</p>
-          </a>
-          <a href="the-quiet-court.html" class="work-card" onclick="playChime()">
-            <div class="arch-frame card-arch"><img src="assets/series-court.png" alt="The Quiet Court illustration" /></div>
-            <p class="card-meta">Series III</p>
-            <h3 class="card-title">The Quiet Court</h3>
-            <p class="card-desc">Portraits of a forgotten realm.</p>
-          </a>
-          <a href="elsewhere-atlas.html" class="work-card" onclick="playChime()">
-            <div class="arch-frame card-arch"><img src="assets/series-atlas.png" alt="Elsewhere Atlas illustration" /></div>
-            <p class="card-meta">Series IV</p>
-            <h3 class="card-title">Elsewhere Atlas</h3>
-            <p class="card-desc">A field guide to impossible places.</p>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 02: The Spellbook -->
-    <section id="process" class="process-section">
-      <div class="container">
-        <div class="section-header">
-          <p class="eyebrow">02 / The Process</p>
-          <h2 class="section-title">The Spellbook</h2>
-          <p class="section-subtitle">From first whisper to finished world.</p>
-        </div>
-
-        <div class="spellbook">
-          <div class="book-page book-left">
-            <p class="page-chapter">I · Inspiration</p>
-            <div class="page-steps">
-              <div class="step">
-                <span class="step-num">01</span>
-                <h3 class="step-title">Reference</h3>
-                <div class="step-media"><img src="assets/process-ref.png" alt="Reference birch forest moodboard" /></div>
-                <p class="step-desc">Birch bark, white blooms, and the hush of early fog.</p>
-              </div>
-              <div class="step">
-                <span class="step-num">02</span>
-                <h3 class="step-title">Prompt</h3>
-                <div class="step-media prompt-box"><p>"A whitewood grove, morning fog, porcelain blooms..."</p></div>
-                <p class="step-desc">A silver-birch grove, morning fog, porcelain blooms, and a path lost in light.</p>
-              </div>
-            </div>
-            <div class="page-folio folio-left">01 —</div>
-          </div>
-
-          <div class="book-page book-right">
-            <p class="page-chapter">II · Iteration</p>
-            <div class="page-steps">
-              <div class="step">
-                <span class="step-num">03</span>
-                <h3 class="step-title">Draft</h3>
-                <div class="step-media"><img src="assets/process-draft.png" alt="Composition sketch draft" /></div>
-                <p class="step-desc">Test the winding path and give the clearing room to breathe.</p>
-              </div>
-              <div class="step">
-                <span class="step-num">04</span>
-                <h3 class="step-title">Final</h3>
-                <div class="step-media"><img src="assets/process-final.png" alt="Final Whitewood plate" /></div>
-                <p class="step-desc">Refine the light and color into a finished Whitewood plate.</p>
-              </div>
-            </div>
-            <div class="page-folio folio-right">— 02</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <footer id="about" class="site-footer">
-      <div class="container footer-inner">
-        <div>
-          <p class="footer-brand">Whitewood · Song's Atelier</p>
-          <p class="footer-copy">Curated AI visual worlds by Hyun Ji Song.</p>
-        </div>
-        <p class="footer-meta">© 2026 Hyun Ji Song</p>
-      </div>
-    </footer>
-  </main>
-
-  <script src="glade.js"></script>
-</body>
-</html>
+          <p class="section-subtitle">Four collections
