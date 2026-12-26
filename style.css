@@ -1,9 +1,9 @@
-
 :root {
   --bg-ivory: #fcfbf7;
   --bg-sage-tint: #f2f5ee;
   --bg-book-page: #fdfcf8;
   --bg-prompt: #eff2ec;
+  --bg-nav: rgba(252, 251, 247, 0.92);
 
   --ink-primary: #28332b;
   --ink-secondary: #5e665e;
@@ -11,11 +11,35 @@
 
   --border-subtle: #e5e1d6;
   --border-book: #d9cbb0;
+  --accent-gold: #c2aa7e;
+
+  --btn-bg: #2f3a33;
+  --btn-text: #f7f6f2;
 
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 
   --container-max: 1180px;
+}
+
+/* Moonlit Night Theme Variables */
+[data-theme="moonlit"] {
+  --bg-ivory: #07191a;
+  --bg-sage-tint: #0a2425;
+  --bg-book-page: #0f2f30;
+  --bg-prompt: #13393a;
+  --bg-nav: rgba(7, 25, 26, 0.88);
+
+  --ink-primary: #f4efe6;
+  --ink-secondary: #cfd8d3;
+  --ink-muted: #99b0a8;
+
+  --border-subtle: rgba(232, 207, 160, 0.18);
+  --border-book: rgba(232, 207, 160, 0.35);
+  --accent-gold: #e8cfa0;
+
+  --btn-bg: #e8cfa0;
+  --btn-text: #07191a;
 }
 
 /* =========================================
@@ -39,6 +63,7 @@ body {
   font-family: var(--font-sans);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.7s ease, color 0.7s ease;
 }
 
 img {
@@ -59,15 +84,28 @@ a {
 }
 
 /* =========================================
+   Ambient Canvas
+   ========================================= */
+#gladeCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 99;
+}
+
+/* =========================================
    Navigation
    ========================================= */
 .navbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  background-color: rgba(252, 251, 247, 0.92);
+  background-color: var(--bg-nav);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.6s ease, border-color 0.6s ease;
 }
 
 .nav-inner {
@@ -89,13 +127,14 @@ a {
 
 .brand-icon {
   display: inline-flex;
-  color: #9e8c6c;
+  color: var(--accent-gold);
 }
 
 .nav-links {
   display: flex;
-  gap: 28px;
-  font-size: 0.92rem;
+  align-items: center;
+  gap: 24px;
+  font-size: 0.9rem;
   color: var(--ink-primary);
 }
 
@@ -105,6 +144,24 @@ a {
 
 .nav-links a:hover {
   opacity: 0.65;
+}
+
+.theme-toggle-btn {
+  background: transparent;
+  border: 1px solid var(--border-book);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.3s ease;
+}
+
+.theme-toggle-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-gold);
 }
 
 /* =========================================
@@ -141,7 +198,7 @@ a {
   border-top-left-radius: 999px;
   border-top-right-radius: 999px;
   overflow: hidden;
-  background-color: #e8ece5;
+  background-color: var(--bg-sage-tint);
 }
 
 /* =========================================
@@ -171,7 +228,7 @@ a {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(1.5rem, 2.2vw, 1.95rem);
-  color: #3f4a42;
+  color: var(--ink-secondary);
   margin-bottom: 18px;
 }
 
@@ -186,17 +243,19 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background-color: #2f3a33;
-  color: #f7f6f2;
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
   padding: 13px 24px;
   border-radius: 999px;
   font-size: 0.88rem;
   font-weight: 500;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .btn-primary:hover {
-  background-color: #212a24;
+  opacity: 0.9;
   transform: translateY(-2px);
 }
 
@@ -222,8 +281,8 @@ a {
   aspect-ratio: 4 / 5;
   padding: 10px;
   background-color: transparent;
-  border: 1.5px solid #dfd3bc;
-  box-shadow: 0 20px 50px rgba(40, 51, 43, 0.06);
+  border: 1.5px solid var(--border-book);
+  box-shadow: 0 20px 50px rgba(40, 51, 43, 0.08);
 }
 
 .hero-arch img {
@@ -233,20 +292,71 @@ a {
 
 .sparkle {
   position: absolute;
-  color: #c2aa7e;
+  color: var(--accent-gold);
   user-select: none;
 }
 
-.sparkle-1 {
-  top: 28%;
-  left: 6%;
-  font-size: 0.9rem;
+.sparkle-1 { top: 28%; left: 6%; font-size: 0.9rem; }
+.sparkle-2 { top: 42%; right: 8%; font-size: 1.1rem; }
+
+/* =========================================
+   Adventure Land Map (Realm Portals)
+   ========================================= */
+.map-section {
+  background-color: var(--bg-sage-tint);
+  padding: 96px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.sparkle-2 {
-  top: 42%;
-  right: 8%;
-  font-size: 1.1rem;
+.realm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.realm-card {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 24px;
+  background-color: var(--bg-book-page);
+  border: 1px solid var(--border-book);
+  border-radius: 16px;
+  text-align: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.realm-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent-gold);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.08);
+}
+
+.realm-icon {
+  font-size: 2rem;
+  margin-bottom: 14px;
+}
+
+.realm-title {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+
+.realm-desc {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+.realm-cta {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
 }
 
 /* =========================================
@@ -263,6 +373,7 @@ a {
 }
 
 .work-card {
+  display: block;
   transition: transform 0.25s ease;
 }
 
@@ -273,7 +384,7 @@ a {
 .card-arch {
   aspect-ratio: 1 / 1.18;
   margin-bottom: 18px;
-  border: 1px solid rgba(229, 225, 214, 0.6);
+  border: 1px solid var(--border-subtle);
 }
 
 .card-meta {
@@ -310,14 +421,13 @@ a {
   display: grid;
   grid-template-columns: 1fr 1fr;
   background-color: var(--bg-book-page);
-  border: 6px solid #cbb794;
+  border: 6px solid var(--border-book);
   border-radius: 14px;
-  box-shadow: 0 24px 60px rgba(40, 51, 43, 0.1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   position: relative;
 }
 
-/* Center spine shadow */
 .spellbook::before {
   content: "";
   position: absolute;
@@ -346,10 +456,10 @@ a {
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #8c8270;
+  color: var(--ink-muted);
   padding-bottom: 14px;
   margin-bottom: 24px;
-  border-bottom: 1px solid #e7e1d4;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .page-steps {
@@ -364,7 +474,7 @@ a {
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: #a19784;
+  color: var(--ink-muted);
   margin-bottom: 2px;
 }
 
@@ -380,7 +490,7 @@ a {
   border-radius: 4px;
   overflow: hidden;
   margin-bottom: 12px;
-  background-color: #ecefe9;
+  background-color: var(--bg-prompt);
 }
 
 .prompt-box {
@@ -390,7 +500,7 @@ a {
   background-color: var(--bg-prompt);
   font-size: 0.78rem;
   line-height: 1.5;
-  color: #3f4a42;
+  color: var(--ink-secondary);
 }
 
 .step-desc {
@@ -403,11 +513,182 @@ a {
   margin-top: 28px;
   font-size: 0.7rem;
   letter-spacing: 0.1em;
-  color: #8c8270;
+  color: var(--ink-muted);
 }
 
 .folio-right {
   text-align: right;
+}
+
+/* =========================================
+   Interactive Realm Pages
+   ========================================= */
+.realm-page {
+  padding: 56px 0 112px;
+  min-height: calc(100vh - 160px);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 32px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.back-link:hover {
+  color: var(--ink-primary);
+  transform: translateX(-3px);
+}
+
+/* Wishing Fountain */
+.fountain-basin {
+  position: relative;
+  width: min(100%, 420px);
+  height: 280px;
+  margin: 0 auto 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #5c9ead, #265963 65%, #123338 100%);
+  border: 6px solid var(--border-book);
+  box-shadow: inset 0 12px 30px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.2rem;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 245, 214, 0.75);
+  transform: translate(-50%, -50%) scale(0);
+  animation: rippleExpand 1.6s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes rippleExpand {
+  to {
+    transform: translate(-50%, -50%) scale(12);
+    opacity: 0;
+  }
+}
+
+.wish-message {
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.4rem;
+  min-height: 2.2rem;
+  color: var(--accent-gold);
+}
+
+/* Mirror of Reflections */
+.mirror-frame {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 20px;
+  border-radius: 999px;
+  border: 4px solid var(--border-book);
+  background: linear-gradient(145deg, rgba(232, 207, 160, 0.15), rgba(15, 47, 48, 0.2));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.15);
+}
+
+.mirror-glass {
+  aspect-ratio: 3 / 4.2;
+  border-radius: 999px;
+  border: 1px solid var(--border-book);
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.45), rgba(130, 165, 170, 0.25) 60%, rgba(25, 50, 52, 0.35));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mirror-glass:hover {
+  transform: scale(1.02);
+  box-shadow: inset 0 0 36px rgba(232, 207, 160, 0.35);
+}
+
+.mirror-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+/* Enchanted Menagerie */
+.menagerie-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.creature-card {
+  background-color: var(--bg-book-page);
+  border: 1px solid var(--border-book);
+  border-radius: 16px;
+  padding: 28px;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.creature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.1);
+}
+
+.creature-emoji {
+  font-size: 2.2rem;
+  margin-bottom: 12px;
+}
+
+/* Herbarium Pinboard */
+.herbarium-board {
+  position: relative;
+  height: 460px;
+  background-color: var(--bg-sage-tint);
+  border: 2px dashed var(--border-book);
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 24px;
+}
+
+.specimen {
+  position: absolute;
+  width: 170px;
+  padding: 16px;
+  background-color: var(--bg-book-page);
+  border: 1px solid var(--border-book);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  cursor: grab;
+  user-select: none;
+  text-align: center;
+}
+
+.specimen:active {
+  cursor: grabbing;
+  z-index: 10;
+}
+
+.specimen-icon {
+  font-size: 2rem;
+  margin-bottom: 6px;
 }
 
 /* =========================================
@@ -441,237 +722,17 @@ a {
    Responsive Breakpoints
    ========================================= */
 @media (max-width: 980px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-
-  .hero-description {
-    margin-inline: auto;
-  }
-
-  .gallery-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .spellbook {
-    grid-template-columns: 1fr;
-  }
-
-  .spellbook::before {
-    display: none;
-  }
-
-  .book-left {
-    border-bottom: 1px solid #e7e1d4;
-  }
+  .hero-grid { grid-template-columns: 1fr; text-align: center; }
+  .hero-description { margin-inline: auto; }
+  .gallery-grid, .realm-grid { grid-template-columns: repeat(2, 1fr); }
+  .menagerie-grid { grid-template-columns: 1fr; }
+  .spellbook { grid-template-columns: 1fr; }
+  .spellbook::before { display: none; }
+  .book-left { border-bottom: 1px solid var(--border-subtle); }
 }
 
 @media (max-width: 600px) {
-  .gallery-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .page-steps {
-    grid-template-columns: 1fr;
-  }
-
-  .book-page {
-    padding: 28px 22px;
-  }
-
-  .footer-inner {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-/* Keep all 4 gallery cards aligned evenly */
-.work-card {
-  display: block;
-}
-
-/* =========================================
-   Individual Series Story Pages
-   ========================================= */
-.story-page {
-  padding: 56px 0 96px;
-}
-
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  margin-bottom: 40px;
-  transition: color 0.2s ease, transform 0.2s ease;
-}
-
-.back-link:hover {
-  color: var(--ink-primary);
-  transform: translateX(-3px);
-}
-
-.story-layout {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  align-items: center;
-  gap: 64px;
-}
-
-.story-visual {
-  display: flex;
-  justify-content: center;
-}
-
-.story-arch {
-  width: min(100%, 420px);
-  aspect-ratio: 4 / 5;
-  padding: 10px;
-  background-color: transparent;
-  border: 1.5px solid var(--border-book);
-  box-shadow: 0 20px 50px rgba(40, 51, 43, 0.06);
-}
-
-.story-arch img {
-  border-top-left-radius: 999px;
-  border-top-right-radius: 999px;
-}
-
-.story-title {
-  font-family: var(--font-serif);
-  font-size: clamp(2.8rem, 4.8vw, 4.2rem);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-  margin: 12px 0 10px;
-}
-
-.story-tagline {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.35rem;
-  color: #3f4a42;
-  margin-bottom: 28px;
-}
-
-.story-body {
-  background-color: var(--bg-book-page);
-  border: 1px solid var(--border-subtle);
-  border-left: 3px solid #cbb794;
-  border-radius: 8px;
-  padding: 28px 32px;
-  margin-bottom: 32px;
-}
-
-.story-body p {
-  font-size: 0.96rem;
-  line-height: 1.8;
-  color: var(--ink-secondary);
-  margin-bottom: 16px;
-}
-
-.story-body p:last-child {
-  margin-bottom: 0;
-}
-
-.story-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 24px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 0.85rem;
-  color: var(--ink-primary);
-}
-
-.story-nav a {
-  transition: opacity 0.2s ease;
-}
-
-.story-nav a:hover {
-  opacity: 0.65;
-}
-
-@media (max-width: 900px) {
-  .story-layout {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
-  .story-content {
-    text-align: center;
-  }
-
-  .story-body {
-    text-align: left;
-  }
-}
-/* Canvas sits over the background and never blocks clicks */
-#gladeCanvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 99;
-}
-
-/* Navbar theme toggle button */
-.theme-toggle-btn {
-  background: transparent;
-  border: 1px solid rgba(0, 0, 0, 0.18);
-  color: inherit;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 500;
-  padding: 6px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
-}
-
-.theme-toggle-btn:hover {
-  transform: translateY(-1px);
-  border-color: currentColor;
-}
-
-/* Smooth transition between Daylight & Moonlit */
-body {
-  transition: background-color 0.8s ease, color 0.8s ease;
-}
-
-/* Moonlit Night Overrides */
-[data-theme="moonlit"] body {
-  background: linear-gradient(180deg, #07191a 0%, #0c2c2d 55%, #123c3a 100%);
-  color: #f4efe6;
-}
-
-[data-theme="moonlit"] .navbar,
-[data-theme="moonlit"] .site-footer {
-  background: rgba(7, 25, 26, 0.72);
-  border-color: rgba(232, 207, 160, 0.18);
-}
-
-[data-theme="moonlit"] .theme-toggle-btn {
-  border-color: rgba(232, 207, 160, 0.45);
-  color: #f4efe6;
-}
-
-[data-theme="moonlit"] .book-page {
-  background: rgba(16, 46, 46, 0.65);
-  border-color: rgba(232, 207, 160, 0.2);
-}
-
-[data-theme="moonlit"] .btn-primary {
-  background: #e8cfa0;
-  color: #07191a;
-}
-
-[data-theme="moonlit"] .work-card:hover .arch-frame {
-  box-shadow: 0 12px 32px rgba(248, 227, 163, 0.18);
+  .gallery-grid, .realm-grid, .page-steps { grid-template-columns: 1fr; }
+  .book-page { padding: 28px 22px; }
+  .footer-inner { flex-direction: column; text-align: center; }
 }
