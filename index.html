@@ -39,15 +39,15 @@
   </header>
 
   <main>
-    <!-- Interactive Archipelago Map Hero -->
-    <section class="map-hero" id="top-map">
-      <!-- Floating Name & Description at the Top -->
-      <div class="map-hero-overlay">
+    <!-- Interactive Fairytale Archipelago Map Hero -->
+    <section class="art-map-hero" id="top-map">
+      <!-- Floating Name & Description -->
+      <div class="art-map-overlay">
         <p class="eyebrow">SongHyunJi's Atelier - Atelji</p>
-        <h1 class="map-hero-title">Hyun Ji Song</h1>
-        <p class="map-hero-subtitle">AI art for worlds unseen.</p>
-        <p class="map-hero-desc">
-          A collection of imagined places, quiet wonders, and the things that grow between them.
+        <h1 class="art-map-title">Hyun Ji Song</h1>
+        <p class="art-map-subtitle">AI art for worlds unseen.</p>
+        <p class="art-map-desc">
+          Tap anywhere on the sea to summon magical fish, or scroll below to explore the realm.
         </p>
         <a href="#map" class="btn-primary" onclick="playChime(659.25)">
           <span>Enter the forest</span>
@@ -55,79 +55,22 @@
         </a>
       </div>
 
-      <!-- Map Stage (Separate Sea, Islands, Objects, Weather) -->
-      <div id="map-stage" class="map-stage">
-        <canvas id="sea-canvas" class="map-layer"></canvas>
-
-        <svg id="terrain-svg" class="map-layer" viewBox="0 0 1400 850" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <filter id="watercolor-edge" x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" result="noise" />
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" />
-            </filter>
-            <radialGradient id="land-grad-main" cx="46%" cy="38%" r="62%">
-              <stop offset="0%" stop-color="#f0e7db" />
-              <stop offset="32%" stop-color="#d2e0c8" />
-              <stop offset="68%" stop-color="#a8c9a8" />
-              <stop offset="100%" stop-color="#87ab90" />
-            </radialGradient>
-            <radialGradient id="land-blush" cx="35%" cy="32%" r="35%">
-              <stop offset="0%" stop-color="#efd4d8" stop-opacity="0.72" />
-              <stop offset="100%" stop-color="#efd4d8" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="shore-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#e9dfc7" />
-              <stop offset="100%" stop-color="#c3b494" />
-            </linearGradient>
-          </defs>
-
-          <!-- Shallow water glow -->
-          <g filter="url(#watercolor-edge)" opacity="0.7">
-            <path d="M120,380 C160,260 320,210 520,220 C670,225 760,200 910,205 C1100,215 1290,265 1300,400 C1310,510 1240,610 1120,655 C1010,695 930,620 885,560 C840,500 790,465 695,465 C600,465 535,515 470,585 C405,655 260,670 175,600 C105,540 90,465 120,380 Z"
-                  fill="#b8ecec" opacity="0.55" />
-            <ellipse cx="1155" cy="690" rx="145" ry="90" fill="#b8ecec" opacity="0.5" />
-          </g>
-
-          <!-- Main Central Island -->
-          <g filter="url(#watercolor-edge)">
-            <path d="M150,390 C185,280 330,235 510,242 C660,248 745,222 895,228 C1080,236 1255,280 1265,398 C1274,498 1210,590 1105,632 C1008,670 945,602 900,542 C858,486 798,442 695,442 C590,442 528,498 465,565 C400,635 275,642 195,582 C132,535 122,462 150,390 Z"
-                  fill="url(#shore-grad)" stroke="#6f7d6e" stroke-width="2.2" />
-            <path d="M162,385 C195,286 335,244 510,250 C658,255 745,230 892,236 C1070,244 1240,285 1250,394 C1258,488 1198,576 1098,616 C1005,652 948,588 905,530 C862,472 798,428 695,428 C588,428 525,484 462,550 C400,615 280,624 205,568 C145,522 135,455 162,385 Z"
-                  fill="url(#land-grad-main)" />
-            <ellipse cx="485" cy="340" rx="235" ry="125" fill="url(#land-blush)" />
-            <path d="M235,515 Q340,455 470,415 T695,405 T935,445 T1130,520"
-                  fill="none" stroke="#efe6d4" stroke-width="11" stroke-linecap="round" opacity="0.72" />
-            <ellipse cx="265" cy="368" rx="44" ry="20" fill="#89cbd1" stroke="#6f9ea3" stroke-width="1.2" opacity="0.88" />
-          </g>
-
-          <!-- Southeastern Blossom Islet -->
-          <g filter="url(#watercolor-edge)">
-            <path d="M1040,685 C1048,635 1110,612 1175,618 C1245,624 1280,660 1272,705 C1264,748 1205,770 1135,762 C1068,754 1032,728 1040,685 Z"
-                  fill="url(#shore-grad)" stroke="#6f7d6e" stroke-width="2" />
-            <path d="M1050,682 C1057,640 1114,620 1174,625 C1238,631 1268,662 1260,702 C1252,740 1198,758 1136,751 C1075,744 1042,720 1050,682 Z"
-                  fill="url(#land-grad-main)" />
-            <ellipse cx="1155" cy="685" rx="95" ry="50" fill="url(#land-blush)" />
-          </g>
-        </svg>
-
-        <div id="objects-layer" class="map-layer"></div>
-        <canvas id="weather-canvas" class="map-layer"></canvas>
-        <div class="map-vignette map-layer"></div>
+      <!-- Exact Artwork + Live Animation Overlay -->
+      <div class="art-map-stage" id="artMapStage">
+        <img
+          src="assets/archipelago-map.png"
+          alt="Fairytale Archipelago hand-inked watercolor map"
+          class="art-map-base"
+          draggable="false"
+        />
+        <canvas id="artMapCanvas" class="art-map-canvas"></canvas>
       </div>
 
-      <!-- Minimal Bottom Toolbar for Editing/Toggling -->
-      <div class="map-toolbar">
-        <button type="button" onclick="addItem('castle')">+ Castle</button>
-        <button type="button" onclick="addItem('house')">+ House</button>
-        <button type="button" onclick="addItem('pine')">+ Pine</button>
-        <button type="button" onclick="addItem('blossom')">+ Blossom</button>
-        <button type="button" onclick="addItem('ship')">+ Ship</button>
-        <span class="toolbar-sep"></span>
-        <button type="button" class="danger" onclick="deleteSelected()">Delete</button>
-        <button type="button" onclick="exportLayout()">Copy JSON</button>
-        <span class="toolbar-sep"></span>
-        <button type="button" id="btn-waves" class="active" onclick="toggleLayer('waves')">Waves</button>
-        <button type="button" id="btn-weather" class="active" onclick="toggleLayer('weather')">Weather</button>
+      <!-- Minimal Bottom Toggle Bar -->
+      <div class="art-map-controls">
+        <button type="button" id="toggleShips" class="active">Boats</button>
+        <button type="button" id="toggleBirds" class="active">Birds</button>
+        <button type="button" id="toggleSound" class="active">Sound</button>
       </div>
     </section>
 
@@ -178,4 +121,538 @@
         <div class="section-header">
           <p class="eyebrow">01 / The Gallery</p>
           <h2 class="section-title">Enchanted Works</h2>
-          <p class="section-subtitle">Four collections
+          <p class="section-subtitle">Four collections from the far side of the veil.</p>
+        </div>
+
+        <div class="gallery-grid">
+          <a href="birch-and-bone.html" class="work-card" onclick="playChime()">
+            <div class="arch-frame card-arch"><img src="assets/series-birch.png" alt="Birch & Bone illustration" /></div>
+            <p class="card-meta">Series I</p>
+            <h3 class="card-title">Birch &amp; Bone</h3>
+            <p class="card-desc">Where the white woods dream.</p>
+          </a>
+          <a href="lunar-herbarium.html" class="work-card" onclick="playChime()">
+            <div class="arch-frame card-arch"><img src="assets/series-lunar.png" alt="Lunar Herbarium illustration" /></div>
+            <p class="card-meta">Series II</p>
+            <h3 class="card-title">Lunar Herbarium</h3>
+            <p class="card-desc">Botanicals for the moonlit hours.</p>
+          </a>
+          <a href="the-quiet-court.html" class="work-card" onclick="playChime()">
+            <div class="arch-frame card-arch"><img src="assets/series-court.png" alt="The Quiet Court illustration" /></div>
+            <p class="card-meta">Series III</p>
+            <h3 class="card-title">The Quiet Court</h3>
+            <p class="card-desc">Portraits of a forgotten realm.</p>
+          </a>
+          <a href="elsewhere-atlas.html" class="work-card" onclick="playChime()">
+            <div class="arch-frame card-arch"><img src="assets/series-atlas.png" alt="Elsewhere Atlas illustration" /></div>
+            <p class="card-meta">Series IV</p>
+            <h3 class="card-title">Elsewhere Atlas</h3>
+            <p class="card-desc">A field guide to impossible places.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 02: The Spellbook -->
+    <section id="process" class="process-section">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">02 / The Process</p>
+          <h2 class="section-title">The Spellbook</h2>
+          <p class="section-subtitle">From first whisper to finished world.</p>
+        </div>
+
+        <div class="spellbook">
+          <div class="book-page book-left">
+            <p class="page-chapter">I · Inspiration</p>
+            <div class="page-steps">
+              <div class="step">
+                <span class="step-num">01</span>
+                <h3 class="step-title">Reference</h3>
+                <div class="step-media"><img src="assets/process-ref.png" alt="Reference birch forest moodboard" /></div>
+                <p class="step-desc">Birch bark, white blooms, and the hush of early fog.</p>
+              </div>
+              <div class="step">
+                <span class="step-num">02</span>
+                <h3 class="step-title">Prompt</h3>
+                <div class="step-media prompt-box"><p>"A whitewood grove, morning fog, porcelain blooms..."</p></div>
+                <p class="step-desc">A silver-birch grove, morning fog, porcelain blooms, and a path lost in light.</p>
+              </div>
+            </div>
+            <div class="page-folio folio-left">01 —</div>
+          </div>
+
+          <div class="book-page book-right">
+            <p class="page-chapter">II · Iteration</p>
+            <div class="page-steps">
+              <div class="step">
+                <span class="step-num">03</span>
+                <h3 class="step-title">Draft</h3>
+                <div class="step-media"><img src="assets/process-draft.png" alt="Composition sketch draft" /></div>
+                <p class="step-desc">Test the winding path and give the clearing room to breathe.</p>
+              </div>
+              <div class="step">
+                <span class="step-num">04</span>
+                <h3 class="step-title">Final</h3>
+                <div class="step-media"><img src="assets/process-final.png" alt="Final Whitewood plate" /></div>
+                <p class="step-desc">Refine the light and color into a finished Whitewood plate.</p>
+              </div>
+            </div>
+            <div class="page-folio folio-right">— 02</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="about" class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <p class="footer-brand">Whitewood · Song's Atelier</p>
+          <p class="footer-copy">Curated AI visual worlds by Hyun Ji Song.</p>
+        </div>
+        <p class="footer-meta">© 2026 Hyun Ji Song</p>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    /* =====================================================================
+       A. MOONLIT / DAYLIGHT THEME TOGGLE (saved across pages)
+       ===================================================================== */
+    const themeToggle = document.getElementById('themeToggle');
+    let isMoonlit = localStorage.getItem('whitewood-theme') === 'moonlit';
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', isMoonlit ? 'moonlit' : 'daylight');
+      if (themeToggle) {
+        themeToggle.textContent = isMoonlit ? '☀️ Daylight' : '🌙 Moonlit';
+      }
+    }
+    applyTheme();
+
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        isMoonlit = !isMoonlit;
+        localStorage.setItem('whitewood-theme', isMoonlit ? 'moonlit' : 'daylight');
+        applyTheme();
+        playChime(isMoonlit ? 523.25 : 659.25);
+      });
+    }
+
+    /* =====================================================================
+       B. WEB AUDIO API WIND CHIMES
+       ===================================================================== */
+    let audioCtx = null;
+
+    function playChime(baseFreq = null) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+      const now = audioCtx.currentTime;
+      const notes = baseFreq ? [baseFreq] : [
+        scale[Math.floor(Math.random() * scale.length)],
+        scale[Math.floor(Math.random() * scale.length)]
+      ];
+
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.14);
+
+        gain.gain.setValueAtTime(0.0001, now + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + i * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 1.8);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 1.9);
+      });
+    }
+
+    /* =====================================================================
+       C. MOVING STARS & CURSOR SHIMMER TRAIL
+       ===================================================================== */
+    const gladeCanvas = document.getElementById('gladeCanvas');
+    if (gladeCanvas) {
+      const gCtx = gladeCanvas.getContext('2d');
+      let gW = 0, gH = 0;
+
+      function resizeGlade() {
+        gW = gladeCanvas.width = window.innerWidth;
+        gH = gladeCanvas.height = window.innerHeight;
+      }
+      resizeGlade();
+      window.addEventListener('resize', resizeGlade);
+
+      const stars = Array.from({ length: 65 }, () => ({
+        x: Math.random() * gW,
+        y: Math.random() * gH,
+        r: Math.random() * 2 + 0.8,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25 - 0.08,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.03 + 0.01
+      }));
+
+      const shimmers = [];
+      window.addEventListener('mousemove', (e) => {
+        for (let i = 0; i < 2; i++) {
+          shimmers.push({
+            x: e.clientX + (Math.random() - 0.5) * 14,
+            y: e.clientY + (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: Math.random() * -0.9 - 0.2,
+            size: Math.random() * 4 + 2,
+            alpha: 1,
+            decay: Math.random() * 0.025 + 0.015
+          });
+        }
+      });
+
+      function drawSparkle(x, y, size, color, alpha) {
+        gCtx.save();
+        gCtx.globalAlpha = alpha;
+        gCtx.fillStyle = color;
+        gCtx.translate(x, y);
+        gCtx.beginPath();
+        gCtx.moveTo(0, -size);
+        gCtx.quadraticCurveTo(0, 0, size, 0);
+        gCtx.quadraticCurveTo(0, 0, 0, size);
+        gCtx.quadraticCurveTo(0, 0, -size, 0);
+        gCtx.quadraticCurveTo(0, 0, 0, -size);
+        gCtx.fill();
+        gCtx.restore();
+      }
+
+      function animateGlade() {
+        gCtx.clearRect(0, 0, gW, gH);
+        const starColor = isMoonlit ? '#f8e3a3' : '#b89ea9';
+        const shimmerColor = isMoonlit ? '#ffe8b6' : '#c995a8';
+
+        stars.forEach((s) => {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.phase += s.speed;
+          if (s.x < 0) s.x = gW;
+          if (s.x > gW) s.x = 0;
+          if (s.y < 0) s.y = gH;
+          if (s.y > gH) s.y = 0;
+
+          const twinkle = 0.3 + Math.sin(s.phase) * 0.35 + 0.25;
+          gCtx.save();
+          gCtx.globalAlpha = twinkle;
+          gCtx.fillStyle = starColor;
+          gCtx.shadowBlur = isMoonlit ? 10 : 6;
+          gCtx.shadowColor = starColor;
+          gCtx.beginPath();
+          gCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          gCtx.fill();
+          gCtx.restore();
+        });
+
+        for (let i = shimmers.length - 1; i >= 0; i--) {
+          const p = shimmers[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) shimmers.splice(i, 1);
+          else drawSparkle(p.x, p.y, p.size, shimmerColor, p.alpha);
+        }
+
+        requestAnimationFrame(animateGlade);
+      }
+      animateGlade();
+    }
+
+    /* =====================================================================
+       D. INTERACTIVE ARCHIPELAGO MAP OVERLAY (Boats, Birds, Magical Fish)
+       ===================================================================== */
+    (() => {
+      const stage = document.getElementById('artMapStage');
+      const canvas = document.getElementById('artMapCanvas');
+      if (!stage || !canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let showShips = true, showBirds = true, soundOn = true;
+
+      const bindToggle = (id, fn) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const active = fn();
+          el.classList.toggle('active', active);
+        });
+      };
+      bindToggle('toggleShips', () => (showShips = !showShips));
+      bindToggle('toggleBirds', () => (showBirds = !showBirds));
+      bindToggle('toggleSound', () => (soundOn = !soundOn));
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        W = rect.width;
+        H = rect.height;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function playWaterChime() {
+        if (!soundOn) return;
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const notes = [587.33, 659.25, 783.99, 880, 1046.5];
+        const freq = notes[Math.floor(Math.random() * notes.length)];
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.18, now + 0.14);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.75);
+      }
+
+      const ships = [
+        { x: 0.12, y: 0.90, speed: 0.00018, dir: 1, scale: 0.85, phase: 0.0 },
+        { x: 0.44, y: 0.87, speed: 0.00014, dir: -1, scale: 0.95, phase: 1.8 },
+        { x: 0.68, y: 0.92, speed: 0.00016, dir: 1, scale: 0.78, phase: 3.4 },
+        { x: 0.88, y: 0.16, speed: 0.00012, dir: -1, scale: 0.62, phase: 2.1 }
+      ];
+
+      const birds = Array.from({ length: 9 }, (_, i) => ({
+        cx: 0.25 + (i % 3) * 0.25,
+        cy: 0.22 + (i % 2) * 0.22,
+        rx: 0.05 + (i % 3) * 0.025,
+        ry: 0.025 + (i % 2) * 0.018,
+        angle: (i * Math.PI * 2) / 9,
+        speed: 0.006 + (i % 3) * 0.0025,
+        wingPhase: Math.random() * Math.PI * 2,
+        size: 5 + (i % 3) * 1.6
+      }));
+
+      const fishes = [];
+      const ripples = [];
+      const sparkles = [];
+      const fishPalette = ['#f7c6d3', '#b8ece8', '#fde4b8', '#d7c8f2', '#ffd2b8'];
+
+      function spawnMagicFish(px, py) {
+        playWaterChime();
+        ripples.push({ x: px, y: py, r: 4, maxR: 48 + Math.random() * 24, alpha: 0.85 });
+
+        const count = 1 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < count; i++) {
+          const dir = Math.random() > 0.5 ? 1 : -1;
+          fishes.push({
+            x: px + (Math.random() - 0.5) * 14,
+            y: py,
+            vx: dir * (1.4 + Math.random() * 1.6),
+            vy: -(5.4 + Math.random() * 2.2),
+            gravity: 0.16,
+            color: fishPalette[Math.floor(Math.random() * fishPalette.length)],
+            size: 9 + Math.random() * 5,
+            baseY: py + 6
+          });
+        }
+
+        for (let i = 0; i < 12; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 1 + Math.random() * 2.6;
+          sparkles.push({
+            x: px, y: py,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 1.5,
+            r: 1.5 + Math.random() * 2.5,
+            alpha: 1,
+            color: i % 2 === 0 ? '#fff9e6' : '#c8f5f2'
+          });
+        }
+      }
+
+      stage.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        spawnMagicFish(e.clientX - rect.left, e.clientY - rect.top);
+      });
+
+      function drawShip(s, t) {
+        const x = s.x * W;
+        const y = s.y * H + Math.sin(t * 2 + s.phase) * 3.5;
+        const sz = s.scale * Math.min(W, H) * 0.036;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s.dir, 1);
+        ctx.rotate(Math.sin(t * 1.4 + s.phase) * 0.04);
+
+        ctx.strokeStyle = 'rgba(245, 253, 253, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-sz * 1.1, sz * 0.48);
+        ctx.quadraticCurveTo(-sz * 0.3, sz * 0.6, sz * 0.7, sz * 0.5);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8b6248';
+        ctx.strokeStyle = '#473326';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-sz * 0.7, sz * 0.15);
+        ctx.quadraticCurveTo(0, sz * 0.55, sz * 0.7, sz * 0.15);
+        ctx.lineTo(sz * 0.5, sz * 0.45);
+        ctx.quadraticCurveTo(0, sz * 0.62, -sz * 0.5, sz * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, sz * 0.2);
+        ctx.lineTo(0, -sz * 0.85);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbf7ef';
+        ctx.strokeStyle = '#7d7263';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, -sz * 0.78);
+        ctx.quadraticCurveTo(sz * 0.62, -sz * 0.35, sz * 0.42, sz * 0.12);
+        ctx.lineTo(0, sz * 0.1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawBird(b, t) {
+        const x = (b.cx + Math.cos(b.angle) * b.rx) * W;
+        const y = (b.cy + Math.sin(b.angle) * b.ry) * H;
+        const flap = Math.sin(t * 7 + b.wingPhase) * 0.45;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = 'rgba(255, 252, 245, 0.92)';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-b.size, -b.size * flap);
+        ctx.quadraticCurveTo(-b.size * 0.4, -b.size * 0.45, 0, 0);
+        ctx.quadraticCurveTo(b.size * 0.4, -b.size * 0.45, b.size, -b.size * flap);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFish(f) {
+        const angle = Math.atan2(f.vy, f.vx);
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(angle);
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = f.color;
+
+        ctx.fillStyle = f.color;
+        ctx.strokeStyle = '#5c4b4b';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, f.size, f.size * 0.48, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-f.size * 0.85, 0);
+        ctx.lineTo(-f.size * 1.55, -f.size * 0.5);
+        ctx.lineTo(-f.size * 1.55, f.size * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#3a3232';
+        ctx.beginPath();
+        ctx.arc(f.size * 0.45, -f.size * 0.1, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      let t = 0;
+      function animate() {
+        t += 0.016;
+        ctx.clearRect(0, 0, W, H);
+
+        if (showShips) {
+          ships.forEach(s => {
+            s.x += s.speed * s.dir;
+            if (s.x > 1.06) s.x = -0.06;
+            if (s.x < -0.06) s.x = 1.06;
+            drawShip(s, t);
+          });
+        }
+
+        if (showBirds) {
+          birds.forEach(b => {
+            b.angle += b.speed;
+            drawBird(b, t);
+          });
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.r += 1.4;
+          r.alpha -= 0.018;
+          if (r.alpha <= 0) { ripples.splice(i, 1); continue; }
+          ctx.save();
+          ctx.strokeStyle = `rgba(240, 253, 252, ${r.alpha})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(r.x, r.y, r.r, r.r * 0.45, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (let i = fishes.length - 1; i >= 0; i--) {
+          const f = fishes[i];
+          f.x += f.vx;
+          f.y += f.vy;
+          f.vy += f.gravity;
+          drawFish(f);
+          if (f.y > f.baseY && f.vy > 0) {
+            ripples.push({ x: f.x, y: f.baseY, r: 3, maxR: 32, alpha: 0.7 });
+            fishes.splice(i, 1);
+          }
+        }
+
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const sp = sparkles[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vy += 0.08;
+          sp.alpha -= 0.025;
+          if (sp.alpha <= 0) { sparkles.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = sp.alpha;
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+  </script>
+</body>
+</html>
