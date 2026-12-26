@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enchanted Menagerie — Whitewood</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gladeCanvas" aria-hidden="true"></canvas>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">Whitewood</a>
+      <nav class="nav-links">
+        <a href="index.html#map">Map</a>
+        <a href="fountain.html">Fountain</a>
+        <a href="mirror.html">Mirror</a>
+        <a href="herbarium.html">Herbarium</a>
+        <button id="themeToggle" class="theme-toggle-btn" type="button">🌙 Moonlit</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="realm-page container">
+    <a href="index.html#map" class="back-link">← Back to the Clearing</a>
+    <div class="section-header">
+      <p class="eyebrow">Realm III</p>
+      <h1 class="section-title">The Enchanted Menagerie</h1>
+      <p class="section-subtitle">Tap any keeper of the glade to hear its chime and lore.</p>
+    </div>
+
+    <div class="menagerie-grid">
+      <div class="creature-card" onclick="playChime(587.33)">
+        <div class="creature-emoji">🦌</div>
+        <h3 class="card-title">The Winged Fawn</h3>
+        <p class="card-desc">Grazes where the starlight pools on moss, carrying morning dew between the pines.</p>
+      </div>
+      <div class="creature-card" onclick="playChime(659.25)">
+        <div class="creature-emoji">🐈‍⬛</div>
+        <h3 class="card-title">The Ribboned Cat</h3>
+        <p class="card-desc">Walks across the lotus fountain without breaking the surface, wearing a rose-silk bow.</p>
+      </div>
+      <div class="creature-card" onclick="playChime(783.99)">
+        <div class="creature-emoji">🐇</div>
+        <h3 class="card-title">The Briar Hare</h3>
+        <p class="card-desc">Keeps watch over sleeping travelers beneath the foxgloves and tall ferns.</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="glade.js"></script>
+</body>
+</html>
