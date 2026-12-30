@@ -5,18 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hyun Ji Song</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=1">
+  <link rel="stylesheet" href="home.css?v=2">
 </head>
-<body class="locked">
+<body>
 
-  <!-- 1. Loading screen -->
-  <div id="pre">
-    <div class="pre-frame"><p>Hyun Ji Song<br><em>Worlds unseen</em></p></div>
-    <button type="button" id="enter" hidden>Enter</button>
-    <p id="count">000</p>
-  </div>
-
-  <!-- 2. Fixed stage: the map is the camera's subject -->
+  <!-- Interactive Map Stage -->
   <main id="view">
     <div id="world">
       <img id="art" src="assets/archipelago-map.png" alt="Watercolour map of an island kingdom" draggable="false">
@@ -32,15 +25,29 @@
     </div>
   </main>
 
-  <header><a href="index.html">Hyun Ji Song</a><button type="button" id="theme">Night</button></header>
+  <header>
+    <a href="index.html" id="homeBtn">Hyun Ji Song</a>
+    <button type="button" id="theme">Night</button>
+  </header>
 
+  <!-- Collapsible Intro / Place Card -->
   <div id="caption" aria-live="polite">
-    <h1 id="capTitle">Hyun Ji Song</h1>
-    <p id="capNote">AI art for worlds unseen. Scroll to travel, or choose a place.</p>
+    <div class="cap-head">
+      <h1 id="capTitle">Hyun Ji Song</h1>
+      <button type="button" id="capToggle" aria-label="Minimize introduction" title="Minimize">−</button>
+    </div>
+    <p id="capNote">AI art for worlds unseen. Drag to explore, scroll to zoom, or click the sea.</p>
     <a id="capOpen" href="#" hidden>Open this place</a>
   </div>
 
-  <!-- 3. Chapter rail -->
+  <!-- On-screen Zoom Controls -->
+  <div id="zoomControls" aria-label="Map zoom controls">
+    <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+    <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+    <button type="button" id="zoomReset" aria-label="Reset view" title="Reset map">⟲</button>
+  </div>
+
+  <!-- Chapter Rail -->
   <nav id="rail" aria-label="Places">
     <button type="button">Birch &amp; Bone</button>
     <button type="button">Lunar Herbarium</button>
@@ -52,18 +59,15 @@
     <button type="button">Pressed Herbarium</button>
   </nav>
 
-  <!-- 4. Gives the page its scroll length -->
-  <div id="length"></div>
-
 <script>
 const $ = (s) => document.querySelector(s);
 const view = $('#view'), world = $('#world'), canvas = $('#sea'), ctx = canvas.getContext('2d');
 const spots = [...document.querySelectorAll('.spot')], rail = [...document.querySelectorAll('#rail button')];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const W = 1600, H = 900;               // the map is laid out at this size, then moved like a camera
+const W = 1600, H = 900;
 canvas.width = W; canvas.height = H;
 
-/* ---- Where the water is (read from your artwork): 1 = sea ---- */
+/* ---- Water mask (1 = sea) ---- */
 const MASK = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffffffffffffff9fffffffffffffffffffffffffffdfff8fff7fffffffffffffffffffffff8ffe07ff3ffffffffffdffffffffffff0ffc00ff1ffdffffffddffffffffffff8ff99cff01fe7ffffff9fffffffffffffff0007f00ffeffffff8ffffffffffffe7e6027f00fffffffff07fffffffffffe7e4013f004ffffffff07fffdfffffffcfc4011e0002fffffbf0fffdfffff7ffff80000c00007fffdff8effdafffffffffe4013c00007fffdff8efed8eff7fffbfe4017801ffffe7cf50efbc887e3fffbff002783fffffe3ce40c7b80f3a3fffeff90cf0ffffffe3c60002ffcff80fff07f850f0fff87fe3840003f2cdf007f787fe03f8ffcfffff840003f08de000f7efff8ff8ffc3ffffc000037e03800000ffff9ff8fffffffdc000017e020000003e3fdff0fffffff8c000001e0000000003bffff0fffe87ffc0000008000000000383ff00ffe0003fc0000000000000000219bf00ffc000000000000000000000001c1ff0fd4000000000000000000400001d61f8f80000000000000000000400000c6cfcf00000000000000000000f0000000afef80000000000000000000600000000fef80000000000000000000200000000fef018800000000000000000000000007fa07e000000000000000002000000001ff038000000000000000000000000003f3100000000000000000000000000000f0000000000000000000000000000000f0000000000000000000000000000003f000000000000000000000000000e00ff0000000000000000000000000077ffff00000008000000000000000000ffffff000000000000000000000000007ffffe300000000000000000000000001ff7f83000000000000000670000000007dfc02000100000000000770000000001fbe03000100000000001ff80000000007ff83000000000000001ffc0000000001ffcf000000000000007ffe00000000007fef00000000000003fffe00000000005fef00000000000003ffc8000000000007e7000000000003efff80000000000007c7000000000106ffff00000000000001c7000000002f09fffe00000000000001c7000000001e7ffffc0000003f000000c3000000000fffff78000000ff00000183800000001ffffe7e000001ff000000c3c0000001fffffe7f000001e7100000c3c0000007fffffe7f800001fe000000870000000fffffffff80000798000000878000001fdfffffdf000007f0000003c78000003fffffffff80000ff0000003c78000003ffffffffffc001ff8000007c72000003ffffff3ffff007ff800000fc7b008003fffffdbffffc0f1f800000fc7f81c003fffffd9fffffbe8f800000fcffc1c003c3fff59ffffffe0f800001c0f9e11007d1fff11ffffffc0fc0000380fb73f40fd3fff03ffbfffc0fc0000380ff3ff89fe3fff83ffbfcfe0fffc1ffc0fffffffffffffffffffffffffffffc00ffffffffffffffffffffffffffff0c00fffffffffffffffffffffffffff20800ffffffffffffffffffffffffffe20000";
 const isWater = (x, y) => {
   if (x < 0 || y < 0 || x >= W || y >= H) return false;
@@ -71,7 +75,7 @@ const isWater = (x, y) => {
   return (parseInt(MASK[i >> 2], 16) >> (3 - (i & 3)) & 1) === 1;
 };
 
-/* ---- Sound: soft waves and small chimes, starting on the first tap ---- */
+/* ---- Sound: soft waves & water chimes ---- */
 let audio;
 function startSound() {
   if (audio) { audio.resume(); return; }
@@ -86,208 +90,425 @@ function chime(freq) {
   if (!audio) return;
   const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
   o.frequency.value = freq;
-  g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1);
+  g.gain.setValueAtTime(0.05, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + 0.9);
 }
-addEventListener('pointerdown', startSound);
+addEventListener('pointerdown', startSound, { once: true });
 
-/* ---- Loading screen ---- */
-const pre = $('#pre'), enter = $('#enter'), art = $('#art');
-function open() { pre.classList.add('done'); document.body.classList.remove('locked'); }
-if (location.hash === '#map') { pre.remove(); document.body.classList.remove('locked'); }   // coming back from a project page
-else {
-  let n = 0;
-  const timer = setInterval(() => {
-    if (n < 90 || art.complete) n = Math.min(100, n + 2);
-    $('#count').textContent = String(n).padStart(3, '0');
-    pre.style.setProperty('--load', n / 100);
-    if (n === 100) { clearInterval(timer); enter.hidden = false; }
-  }, 30);
-  enter.addEventListener('click', () => { startSound(); chime(659); open(); });
+/* ---- Free Camera (Zoom + Pan + Fly-to) ---- */
+const MIN_ZOOM = 1, MAX_ZOOM = 3.5;
+let cx = W / 2, cy = H / 2, zoom = 1;
+let tcx = W / 2, tcy = H / 2, tzoom = 1;
+let activeSpot = -1;
+
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+const getCover = () => Math.max(view.clientWidth / W, view.clientHeight / H);
+
+function clampCenter(x, y, z) {
+  const s = getCover() * z;
+  const halfW = (view.clientWidth / 2) / s;
+  const halfH = (view.clientHeight / 2) / s;
+  return [
+    W * s <= view.clientWidth ? W / 2 : clamp(x, halfW, W - halfW),
+    H * s <= view.clientHeight ? H / 2 : clamp(y, halfH, H - halfH)
+  ];
 }
 
-/* ---- Camera: scroll position 0 is the whole map, 1 to 8 are the places ---- */
-let pos = 0, active = -1;
-const step = () => (document.documentElement.scrollHeight - innerHeight) / spots.length;
-const goal = () => scrollY / step();
-function camera() {
-  const vw = view.clientWidth, vh = view.clientHeight, cover = Math.max(vw / W, vh / H);
-  const stops = [[0.5, 0.5, 1], ...spots.map((s) => [s.dataset.x / 100, s.dataset.y / 100, 2.2])];
-  const i = Math.min(spots.length - 1, Math.floor(pos));
-  let t = Math.min(1, pos - i); t = t * t * (3 - 2 * t);
-  const [x, y, z] = stops[i].map((v, k) => v + (stops[i + 1][k] - v) * t);
-  const s = cover * z;
-  const tx = Math.min(0, Math.max(vw - W * s, vw / 2 - x * W * s));
-  const ty = Math.min(0, Math.max(vh - H * s, vh / 2 - y * H * s));
+function applyCamera() {
+  const s = getCover() * zoom;
+  [cx, cy] = clampCenter(cx, cy, zoom);
+  const tx = view.clientWidth / 2 - cx * s;
+  const ty = view.clientHeight / 2 - cy * s;
   world.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
 }
-function caption() {
-  const now = Math.round(pos) - 1;
-  if (now === active) return;
-  active = now;
-  const s = spots[now];
-  $('#capTitle').textContent = s ? s.textContent : 'Hyun Ji Song';
-  $('#capNote').textContent = s ? s.dataset.note : 'AI art for worlds unseen. Scroll to travel, or choose a place.';
-  $('#capOpen').hidden = !s;
-  if (s) $('#capOpen').href = s.getAttribute('href');
-  rail.forEach((b, i) => b.classList.toggle('on', i === now));
+
+function zoomAt(factor, screenX, screenY) {
+  const newZoom = clamp(tzoom * factor, MIN_ZOOM, MAX_ZOOM);
+  const cover = getCover();
+  const oldS = cover * tzoom;
+  const newS = cover * newZoom;
+  const vw = view.clientWidth, vh = view.clientHeight;
+  const mapX = tcx + (screenX - vw / 2) / oldS;
+  const mapY = tcy + (screenY - vh / 2) / oldS;
+  const rawCx = mapX - (screenX - vw / 2) / newS;
+  const rawCy = mapY - (screenY - vh / 2) / newS;
+  tzoom = newZoom;
+  [tcx, tcy] = clampCenter(rawCx, rawCy, tzoom);
 }
-rail.forEach((b, i) => b.addEventListener('click', () => scrollTo({ top: (i + 1) * step(), behavior: calm ? 'auto' : 'smooth' })));
-spots.forEach((a) => a.addEventListener('click', (e) => {
-  if (calm || e.ctrlKey || e.metaKey) return;
-  e.preventDefault(); chime(784); document.body.classList.add('leaving');
-  setTimeout(() => { location.href = a.href; }, 600);
+
+function resetView() {
+  tzoom = 1; tcx = W / 2; tcy = H / 2;
+  setActiveSpot(-1);
+}
+
+function setActiveSpot(idx) {
+  activeSpot = idx;
+  const s = spots[idx];
+  $('#capTitle').textContent = s ? s.textContent : 'Hyun Ji Song';
+  $('#capNote').textContent = s ? s.dataset.note : 'AI art for worlds unseen. Drag to explore, scroll to zoom, or click the sea.';
+  $('#capOpen').hidden = !s;
+  if (s) {
+    $('#capOpen').href = s.getAttribute('href');
+    setCaptionCollapsed(false);
+  }
+  rail.forEach((b, i) => b.classList.toggle('on', i === idx));
+}
+
+/* ---- Collapsible Intro Card ---- */
+const captionEl = $('#caption'), capToggle = $('#capToggle');
+function setCaptionCollapsed(collapsed) {
+  captionEl.classList.toggle('collapsed', collapsed);
+  capToggle.textContent = collapsed ? '+' : '−';
+  capToggle.title = collapsed ? 'Expand' : 'Minimize';
+  capToggle.setAttribute('aria-label', collapsed ? 'Expand introduction' : 'Minimize introduction');
+}
+capToggle.addEventListener('click', () => setCaptionCollapsed(!captionEl.classList.contains('collapsed')));
+
+/* ---- Wheel Zoom ---- */
+view.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
+  zoomAt(factor, e.clientX, e.clientY);
+}, { passive: false });
+
+/* ---- Button Zoom & Rail Navigation ---- */
+$('#zoomIn').addEventListener('click', () => zoomAt(1.35, view.clientWidth / 2, view.clientHeight / 2));
+$('#zoomOut').addEventListener('click', () => zoomAt(1 / 1.35, view.clientWidth / 2, view.clientHeight / 2));
+$('#zoomReset').addEventListener('click', resetView);
+$('#homeBtn').addEventListener('click', (e) => { e.preventDefault(); resetView(); });
+
+rail.forEach((b, i) => b.addEventListener('click', () => {
+  if (activeSpot === i) { resetView(); return; }
+  const s = spots[i];
+  tzoom = 2.2;
+  [tcx, tcy] = clampCenter((s.dataset.x / 100) * W, (s.dataset.y / 100) * H, tzoom);
+  setActiveSpot(i);
 }));
-addEventListener('pageshow', () => document.body.classList.remove('leaving'));
-$('header a').addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
 
-/* ---- Night mode (same setting as your other pages) ---- */
-let night = localStorage.getItem('whitewood-theme') === 'moonlit';
-const paint = () => { document.documentElement.dataset.theme = night ? 'moonlit' : 'daylight'; $('#theme').textContent = night ? 'Day' : 'Night'; };
-$('#theme').addEventListener('click', () => { night = !night; localStorage.setItem('whitewood-theme', night ? 'moonlit' : 'daylight'); paint(); });
-paint();
+/* ---- Drag-to-Pan, Pinch-to-Zoom & Water Click ---- */
+const pointers = new Map();
+let lastPinchDist = 0, lastX = 0, lastY = 0, moved = 0, wasDragging = false;
 
-/* ---- Boats stay in open-water lanes; fish only jump from the sea ---- */
-const ships = [[0.15, 0.22, 0.16], [0.38, 0.72, 0.05], [0.3, 0.515, 0.82], [0.2, 0.55, 0.965], [0.55, 0.76, 0.965]].map(([a, b, y], i) => ({ min: a * W, max: b * W, x: (a + b) / 2 * W, y: y * H, dir: i % 2 ? -1 : 1, speed: 0.2, scale: 0.8, phase: i * 1.7 }));
-const birds = Array.from({ length: 7 }, (_, i) => ({ cx: 0.2 + (i % 3) * 0.28, cy: 0.2 + (i % 2) * 0.24, rx: 0.06, ry: 0.03, angle: i, speed: 0.006, wingPhase: i * 2, size: 6 }));
-const fishes = [], ripples = [];
-const colours = ['#f7c6d3', '#b8ece8', '#fde4b8', '#d7c8f2'];
-
-world.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('.spot')) return;
-  const r = canvas.getBoundingClientRect();
-  const x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
-  if (!isWater(x, y)) return;          // nothing happens on land
-  const side = Math.random() < 0.5 ? 1 : -1;
-  // pick a jump that also lands in the sea
-  const vx = [2 * side, -2 * side, side, -side, 0].find((v) => isWater(x + v * 34, y) && isWater(x + v * 68, y));
-  if (vx === undefined) return;
-  fishes.push({ x, y, vx, vy: -5.4, size: 12, baseY: y, color: colours[fishes.length % 4] });
-  ripples.push({ x, y, r: 4, alpha: 0.8 });
-  chime(520 + Math.random() * 400);
+view.addEventListener('pointerdown', (e) => {
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) {
+    lastX = e.clientX; lastY = e.clientY; moved = 0; wasDragging = false;
+  } else if (pointers.size === 2) {
+    const [p1, p2] = [...pointers.values()];
+    lastPinchDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    moved = 10;
+  }
 });
 
+addEventListener('pointermove', (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (pointers.size === 2) {
+    const [p1, p2] = [...pointers.values()];
+    const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    if (lastPinchDist > 0) {
+      zoomAt(dist / lastPinchDist, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+    }
+    lastPinchDist = dist;
+    return;
+  }
+
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  moved += Math.hypot(dx, dy);
+  if (moved > 5) {
+    wasDragging = true;
+    view.classList.add('dragging');
+    const s = getCover() * zoom;
+    [tcx, tcy] = clampCenter(tcx - dx / s, tcy - dy / s, tzoom);
+    cx = tcx; cy = tcy;
+  }
+});
+
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  const wasSingleClick = pointers.size === 1 && moved < 6;
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) lastPinchDist = 0;
+  if (pointers.size === 0) view.classList.remove('dragging');
+
+  if (wasSingleClick && !e.target.closest('.spot')) {
+    spawnFishAtClient(e.clientX, e.clientY);
+  }
+}
+addEventListener('pointerup', endPointer);
+addEventListener('pointercancel', endPointer);
+
+/* Prevent accidental island navigation right after a drag */
+spots.forEach((a) => a.addEventListener('click', (e) => {
+  if (wasDragging) { e.preventDefault(); return; }
+  if (calm || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  chime(784);
+  document.body.classList.add('leaving');
+  setTimeout(() => { location.href = a.href; }, 500);
+}));
+addEventListener('pageshow', () => document.body.classList.remove('leaving'));
+
+/* ---- Night mode ---- */
+let night = localStorage.getItem('whitewood-theme') === 'moonlit';
+const paint = () => {
+  document.documentElement.dataset.theme = night ? 'moonlit' : 'daylight';
+  $('#theme').textContent = night ? 'Day' : 'Night';
+};
+$('#theme').addEventListener('click', () => {
+  night = !night;
+  localStorage.setItem('whitewood-theme', night ? 'moonlit' : 'daylight');
+  paint();
+});
+paint();
+
+/* ---- Animated Ships, Birds, Jumping Fish & Splashes ---- */
+const ships = [
+  [0.14, 0.23, 0.16],
+  [0.38, 0.72, 0.055],
+  [0.28, 0.52, 0.82],
+  [0.18, 0.54, 0.94],
+  [0.56, 0.78, 0.94]
+].map(([a, b, y], i) => ({
+  min: a * W,
+  max: b * W,
+  x: ((a + b) / 2) * W,
+  y: y * H,
+  dir: i % 2 ? -1 : 1,
+  speed: 0.32 + (i % 3) * 0.12,
+  scale: 0.95,
+  phase: i * 1.7
+}));
+
+const birds = [
+  [0.12, 0.18, 0.07, 0.035, 0.0055, 6.5],
+  [0.16, 0.22, 0.06, 0.030, 0.0062, 5.5],
+  [0.32, 0.16, 0.08, 0.040, 0.0048, 7.0],
+  [0.45, 0.30, 0.09, 0.045, 0.0052, 6.0],
+  [0.58, 0.18, 0.07, 0.035, 0.0060, 6.5],
+  [0.72, 0.22, 0.08, 0.040, 0.0050, 7.2],
+  [0.86, 0.28, 0.06, 0.035, 0.0058, 6.0],
+  [0.88, 0.34, 0.05, 0.030, 0.0065, 5.2],
+  [0.20, 0.52, 0.07, 0.035, 0.0054, 6.0],
+  [0.38, 0.64, 0.08, 0.040, 0.0049, 6.8],
+  [0.60, 0.54, 0.09, 0.040, 0.0056, 6.2],
+  [0.80, 0.60, 0.07, 0.035, 0.0061, 5.8],
+  [0.26, 0.80, 0.07, 0.030, 0.0053, 6.0],
+  [0.66, 0.82, 0.08, 0.035, 0.0057, 6.4]
+].map(([cx, cy, rx, ry, speed, size], i) => ({
+  cx, cy, rx, ry,
+  angle: i * 0.9,
+  speed: i % 2 ? speed : -speed,
+  wingPhase: i * 1.4,
+  size
+}));
+
+const fishes = [], ripples = [], droplets = [];
+const colours = ['#f7c6d3', '#b8ece8', '#fde4b8', '#d7c8f2', '#ffb899'];
+
+function addSplash(x, y, count = 6) {
+  ripples.push({ x, y, r: 3, alpha: 0.85 });
+  for (let i = 0; i < count; i++) {
+    droplets.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 3.2,
+      vy: -1.8 - Math.random() * 2.6,
+      alpha: 0.9,
+      r: 1.4 + Math.random() * 1.4
+    });
+  }
+}
+
+function spawnFishAtClient(clientX, clientY) {
+  const r = canvas.getBoundingClientRect();
+  const x = (clientX - r.left) * W / r.width;
+  const y = (clientY - r.top) * H / r.height;
+  if (!isWater(x, y)) return;
+
+  const count = 2 + Math.floor(Math.random() * 2); // 2 to 3 small fish per click
+  for (let k = 0; k < count; k++) {
+    const side = Math.random() < 0.5 ? 1 : -1;
+    const vx = [2.2 * side, -2.2 * side, 1.2 * side, -1.2 * side, 0.4 * side, 0]
+      .find((v) => isWater(x + v * 30, y) && isWater(x + v * 58, y)) ?? 0;
+
+    fishes.push({
+      x: x + (Math.random() - 0.5) * 14,
+      y: y + (Math.random() - 0.5) * 6,
+      vx,
+      vy: -4.6 - Math.random() * 1.8,
+      size: 7.5 + Math.random() * 3.5,
+      baseY: y,
+      delay: k * 6,
+      color: colours[(fishes.length + k) % colours.length]
+    });
+  }
+  addSplash(x, y, 7);
+  chime(520 + Math.random() * 380);
+}
+
 function drawShip(s, t) {
-        const x = s.x * W;
-        const y = s.y * H + Math.sin(t * 2 + s.phase) * 3.5;
-        const sz = s.scale * Math.min(W, H) * 0.036;
+  const x = s.x; // Fixed: s.x is already in canvas pixel coordinates
+  const y = s.y + Math.sin(t * 2 + s.phase) * 3.2;
+  const sz = s.scale * Math.min(W, H) * 0.036;
 
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(s.dir, 1);
-        ctx.rotate(Math.sin(t * 1.4 + s.phase) * 0.04);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s.dir, 1);
+  ctx.rotate(Math.sin(t * 1.4 + s.phase) * 0.04);
 
-        ctx.strokeStyle = 'rgba(245, 253, 253, 0.55)';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-sz * 1.1, sz * 0.48);
-        ctx.quadraticCurveTo(-sz * 0.3, sz * 0.6, sz * 0.7, sz * 0.5);
-        ctx.stroke();
+  // Soft trailing wake
+  ctx.strokeStyle = 'rgba(245, 253, 253, 0.55)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-sz * 1.5, sz * 0.48);
+  ctx.quadraticCurveTo(-sz * 0.4, sz * 0.62, sz * 0.7, sz * 0.5);
+  ctx.stroke();
 
-        ctx.fillStyle = '#8b6248';
-        ctx.strokeStyle = '#473326';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(-sz * 0.7, sz * 0.15);
-        ctx.quadraticCurveTo(0, sz * 0.55, sz * 0.7, sz * 0.15);
-        ctx.lineTo(sz * 0.5, sz * 0.45);
-        ctx.quadraticCurveTo(0, sz * 0.62, -sz * 0.5, sz * 0.45);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+  // Hull
+  ctx.fillStyle = '#8b6248';
+  ctx.strokeStyle = '#473326';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-sz * 0.7, sz * 0.15);
+  ctx.quadraticCurveTo(0, sz * 0.55, sz * 0.7, sz * 0.15);
+  ctx.lineTo(sz * 0.5, sz * 0.45);
+  ctx.quadraticCurveTo(0, sz * 0.62, -sz * 0.5, sz * 0.45);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
 
-        ctx.beginPath();
-        ctx.moveTo(0, sz * 0.2);
-        ctx.lineTo(0, -sz * 0.85);
-        ctx.stroke();
+  // Mast
+  ctx.beginPath();
+  ctx.moveTo(0, sz * 0.2);
+  ctx.lineTo(0, -sz * 0.85);
+  ctx.stroke();
 
-        ctx.fillStyle = '#fbf7ef';
-        ctx.strokeStyle = '#7d7263';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, -sz * 0.78);
-        ctx.quadraticCurveTo(sz * 0.62, -sz * 0.35, sz * 0.42, sz * 0.12);
-        ctx.lineTo(0, sz * 0.1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+  // Sail
+  ctx.fillStyle = '#fbf7ef';
+  ctx.strokeStyle = '#7d7263';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, -sz * 0.78);
+  ctx.quadraticCurveTo(sz * 0.62, -sz * 0.35, sz * 0.42, sz * 0.12);
+  ctx.lineTo(0, sz * 0.1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
 
-        ctx.restore();
-      }
+  ctx.restore();
+}
 
 function drawBird(b, t) {
-        const x = (b.cx + Math.cos(b.angle) * b.rx) * W;
-        const y = (b.cy + Math.sin(b.angle) * b.ry) * H;
-        const flap = Math.sin(t * 7 + b.wingPhase) * 0.45;
+  const x = (b.cx + Math.cos(b.angle) * b.rx) * W;
+  const y = (b.cy + Math.sin(b.angle) * b.ry) * H;
+  const flap = Math.sin(t * 7.5 + b.wingPhase) * 0.5;
 
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.strokeStyle = 'rgba(255, 252, 245, 0.92)';
-        ctx.lineWidth = 1.6;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-b.size, -b.size * flap);
-        ctx.quadraticCurveTo(-b.size * 0.4, -b.size * 0.45, 0, 0);
-        ctx.quadraticCurveTo(b.size * 0.4, -b.size * 0.45, b.size, -b.size * flap);
-        ctx.stroke();
-        ctx.restore();
-      }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = 'rgba(255, 252, 245, 0.92)';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-b.size, -b.size * flap);
+  ctx.quadraticCurveTo(-b.size * 0.4, -b.size * 0.45, 0, 0);
+  ctx.quadraticCurveTo(b.size * 0.4, -b.size * 0.45, b.size, -b.size * flap);
+  ctx.stroke();
+  ctx.restore();
+}
 
 function drawFish(f) {
-        const angle = Math.atan2(f.vy, f.vx);
-        ctx.save();
-        ctx.translate(f.x, f.y);
-        ctx.rotate(angle);
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = f.color;
+  const angle = Math.atan2(f.vy, f.vx || 0.001);
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(angle);
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = f.color;
 
-        ctx.fillStyle = f.color;
-        ctx.strokeStyle = '#5c4b4b';
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, f.size, f.size * 0.48, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+  ctx.fillStyle = f.color;
+  ctx.strokeStyle = '#5c4b4b';
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, f.size, f.size * 0.48, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
 
-        ctx.beginPath();
-        ctx.moveTo(-f.size * 0.85, 0);
-        ctx.lineTo(-f.size * 1.55, -f.size * 0.5);
-        ctx.lineTo(-f.size * 1.55, f.size * 0.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-f.size * 0.85, 0);
+  ctx.lineTo(-f.size * 1.55, -f.size * 0.5);
+  ctx.lineTo(-f.size * 1.55, f.size * 0.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
 
-        ctx.fillStyle = '#3a3232';
-        ctx.beginPath();
-        ctx.arc(f.size * 0.45, -f.size * 0.1, 1.3, 0, Math.PI * 2);
-        ctx.fill();
+  ctx.fillStyle = '#3a3232';
+  ctx.beginPath();
+  ctx.arc(f.size * 0.45, -f.size * 0.1, 1.1, 0, Math.PI * 2);
+  ctx.fill();
 
-        ctx.restore();
-      }
+  ctx.restore();
+}
 
 let t = 0;
 function frame() {
   t += 0.016;
-  pos += (goal() - pos) * (calm ? 1 : 0.09);
-  camera(); caption();
+  const ease = calm ? 1 : 0.12;
+  zoom += (tzoom - zoom) * ease;
+  cx += (tcx - cx) * ease;
+  cy += (tcy - cy) * ease;
+  applyCamera();
+
   ctx.clearRect(0, 0, W, H);
+
   ships.forEach((s) => {
-    s.x += s.speed * s.dir;
-    if (s.x > s.max) s.dir = -1;
-    if (s.x < s.min) s.dir = 1;
+    if (!calm) {
+      s.x += s.speed * s.dir;
+      if (s.x > s.max) s.dir = -1;
+      if (s.x < s.min) s.dir = 1;
+    }
     drawShip(s, t);
   });
-  birds.forEach((b) => { b.angle += b.speed; drawBird(b, t); });
+
+  birds.forEach((b) => {
+    if (!calm) b.angle += b.speed;
+    drawBird(b, t);
+  });
+
   for (let i = ripples.length - 1; i >= 0; i--) {
-    const p = ripples[i]; p.r += 1; p.alpha -= 0.02;
+    const p = ripples[i];
+    p.r += 0.9; p.alpha -= 0.022;
     if (p.alpha <= 0) { ripples.splice(i, 1); continue; }
-    ctx.strokeStyle = `rgba(240,253,252,${p.alpha})`; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = `rgba(240, 253, 252, ${p.alpha})`;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, p.r, p.r * 0.45, 0, 0, Math.PI * 2);
+    ctx.stroke();
   }
+
+  for (let i = droplets.length - 1; i >= 0; i--) {
+    const d = droplets[i];
+    d.x += d.vx; d.y += d.vy; d.vy += 0.18; d.alpha -= 0.035;
+    if (d.alpha <= 0) { droplets.splice(i, 1); continue; }
+    ctx.fillStyle = `rgba(240, 253, 252, ${d.alpha})`;
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   for (let i = fishes.length - 1; i >= 0; i--) {
-    const f = fishes[i]; f.x += f.vx; f.y += f.vy; f.vy += 0.16; drawFish(f);
-    if (f.y > f.baseY && f.vy > 0) { ripples.push({ x: f.x, y: f.baseY, r: 3, alpha: 0.7 }); fishes.splice(i, 1); }
+    const f = fishes[i];
+    if (f.delay > 0) { f.delay--; continue; }
+    f.x += f.vx; f.y += f.vy; f.vy += 0.17;
+    drawFish(f);
+    if (f.y > f.baseY && f.vy > 0) {
+      addSplash(f.x, f.baseY, 4);
+      fishes.splice(i, 1);
+    }
   }
+
   requestAnimationFrame(frame);
 }
 frame();
