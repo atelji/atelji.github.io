@@ -8,12 +8,12 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     :root {
-      --pill-bg: rgba(252, 249, 240, 0.72);
-      --pill-bg-hover: rgba(255, 253, 247, 0.94);
+      --pill-bg: rgba(252, 249, 240, 0.74);
+      --pill-bg-hover: rgba(255, 253, 247, 0.95);
       --pill-border: rgba(122, 104, 74, 0.34);
       --pill-text: #243329;
 
-      --hud-bg: rgba(250, 246, 236, 0.8);
+      --hud-bg: rgba(250, 246, 236, 0.82);
       --hud-border: rgba(138, 116, 82, 0.38);
       --hud-text: #233128;
       --hud-muted: #5a665c;
@@ -28,12 +28,12 @@
     }
 
     [data-theme="moonlit"] {
-      --pill-bg: rgba(12, 20, 38, 0.62);
-      --pill-bg-hover: rgba(22, 34, 62, 0.88);
+      --pill-bg: rgba(12, 20, 38, 0.64);
+      --pill-bg-hover: rgba(22, 34, 62, 0.9);
       --pill-border: rgba(196, 182, 245, 0.32);
       --pill-text: #f0ecff;
 
-      --hud-bg: rgba(13, 21, 40, 0.76);
+      --hud-bg: rgba(13, 21, 40, 0.78);
       --hud-border: rgba(196, 182, 245, 0.28);
       --hud-text: #eef0ff;
       --hud-muted: #a6b4d4;
@@ -48,671 +48,253 @@
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #9ec8b5;
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #9ec8b5;
       font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
+      user-select: none; -webkit-user-select: none; touch-action: none;
     }
+    [data-theme="moonlit"], [data-theme="moonlit"] body { background: #0a1024; }
 
-    [data-theme="moonlit"], [data-theme="moonlit"] body {
-      background: #0a1024;
-    }
+    #gameWrap { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; }
+    #gameCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    #gameCanvas.orbiting { cursor: grabbing; }
 
-    #gameWrap {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    #gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* ---- Floating Top Navigation Pills (No Header Bar) ---- */
+    /* Floating Top Navigation Pills */
     .top-nav {
-      position: fixed;
-      top: 18px;
-      left: 20px;
-      right: 20px;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      pointer-events: none;
+      position: fixed; top: 18px; left: 20px; right: 20px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; pointer-events: none;
     }
-
-    .top-nav-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
+    .top-nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .pill {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--pill-border);
-      color: var(--pill-text);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.2s, border-color 0.2s;
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      background: var(--pill-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--pill-border); color: var(--pill-text);
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; text-decoration: none; cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
     }
+    .pill:hover { background: var(--pill-bg-hover); transform: translateY(-1px); }
 
-    .pill:hover {
-      background: var(--pill-bg-hover);
-      transform: translateY(-1px);
-    }
-
-    /* ---- Top-Left Zone & Mini-Map HUD ---- */
+    /* Top-Left Zone & Mini-Map HUD */
     .left-hud {
-      position: fixed;
-      top: 64px;
-      left: 20px;
-      z-index: 15;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: none;
+      position: fixed; top: 64px; left: 20px; z-index: 15;
+      display: flex; flex-direction: column; gap: 10px; pointer-events: none;
     }
-
     .minimap-wrap {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      padding: 4px;
-      background: var(--hud-bg);
-      border: 1.5px solid var(--hud-border);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
-      position: relative;
+      width: 112px; height: 112px; border-radius: 50%; padding: 4px;
+      background: var(--hud-bg); border: 1.5px solid var(--hud-border);
+      backdrop-filter: blur(8px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
     }
-
-    #minimapCanvas {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      display: block;
-    }
-
+    #minimapCanvas { width: 100%; height: 100%; border-radius: 50%; display: block; }
     .zone-badge {
-      padding: 6px 12px;
-      border-radius: 12px;
-      background: var(--hud-bg);
-      border: 1px solid var(--hud-border);
-      backdrop-filter: blur(8px);
-      color: var(--hud-text);
-      max-width: 220px;
+      padding: 6px 12px; border-radius: 12px;
+      background: var(--hud-bg); border: 1px solid var(--hud-border);
+      backdrop-filter: blur(8px); color: var(--hud-text); max-width: 220px;
     }
+    .zone-badge small { display: block; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hud-muted); }
+    .zone-badge strong { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.15rem; font-weight: 600; line-height: 1.15; }
 
-    .zone-badge small {
-      display: block;
-      font-size: 0.62rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--hud-muted);
-    }
-
-    .zone-badge strong {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 1.15rem;
-      font-weight: 600;
-      line-height: 1.15;
-    }
-
-    /* ---- Top-Right Quest Tracker ---- */
-    .quest-tracker {
-      position: fixed;
-      top: 64px;
-      right: 20px;
-      z-index: 15;
-      width: min(260px, calc(100vw - 160px));
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: var(--hud-bg);
-      border: 1px solid var(--hud-border);
-      backdrop-filter: blur(10px);
-      color: var(--hud-text);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
-      pointer-events: auto;
-    }
-
-    .quest-tracker-eyebrow {
-      font-size: 0.62rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent-gold);
-      margin-bottom: 2px;
-    }
-
-    .quest-tracker-title {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 1.15rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .quest-tracker-goal {
-      font-size: 0.76rem;
-      color: var(--hud-muted);
-      line-height: 1.4;
-    }
-
-    /* ---- Center Interaction Prompt & Toast ---- */
-    #interactPrompt {
-      position: fixed;
-      bottom: 148px;
-      left: 50%;
-      transform: translateX(-50%) translateY(8px);
-      z-index: 16;
-      padding: 9px 18px;
-      border-radius: 999px;
-      background: var(--hud-bg);
-      border: 1.5px solid var(--accent-gold);
-      backdrop-filter: blur(10px);
-      color: var(--hud-text);
-      font-size: 0.82rem;
-      font-weight: 500;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
-      opacity: 0;
+    /* Top-Right Quest Tracker + Camera Controls */
+    .right-hud {
+      position: fixed; top: 64px; right: 20px; z-index: 15;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
       pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
+    }
+    .quest-tracker {
+      pointer-events: auto;
+      width: min(265px, calc(100vw - 160px));
+      padding: 11px 14px; border-radius: 14px;
+      background: var(--hud-bg); border: 1px solid var(--hud-border);
+      backdrop-filter: blur(10px); color: var(--hud-text);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    }
+    .quest-tracker-eyebrow {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.62rem; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent-gold); margin-bottom: 2px;
+    }
+    .quest-tracker-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.15rem; font-weight: 600; margin-bottom: 4px; }
+    .quest-tracker-goal { font-size: 0.76rem; color: var(--hud-muted); line-height: 1.4; }
+
+    .cam-controls {
+      pointer-events: auto; display: flex; gap: 6px;
+    }
+    .cam-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--hud-bg); border: 1px solid var(--hud-border);
+      backdrop-filter: blur(8px); color: var(--hud-text);
+      font-size: 1rem; display: grid; place-items: center; cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+    .cam-btn:hover { background: var(--pill-bg-hover); transform: translateY(-1px); }
+
+    /* Center Prompts & Toast */
+    #interactPrompt {
+      position: fixed; bottom: 148px; left: 50%;
+      transform: translateX(-50%) translateY(8px); z-index: 16;
+      padding: 9px 18px; border-radius: 999px;
+      background: var(--hud-bg); border: 1.5px solid var(--accent-gold);
+      backdrop-filter: blur(10px); color: var(--hud-text);
+      font-size: 0.82rem; font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
       white-space: nowrap;
     }
-
-    #interactPrompt.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
+    #interactPrompt.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     #interactPrompt kbd {
-      display: inline-block;
-      padding: 1px 6px;
-      margin-right: 6px;
-      border-radius: 5px;
-      background: var(--accent);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 600;
+      display: inline-block; padding: 1px 6px; margin-right: 6px;
+      border-radius: 5px; background: var(--accent); color: #fff;
+      font-family: inherit; font-size: 0.72rem; font-weight: 600;
     }
 
     #toast {
-      position: fixed;
-      top: 72px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-10px);
-      z-index: 25;
-      padding: 10px 20px;
-      border-radius: 999px;
-      background: var(--hud-bg);
-      border: 1px solid var(--accent-gold);
-      backdrop-filter: blur(10px);
-      color: var(--hud-text);
-      font-size: 0.82rem;
-      font-weight: 500;
+      position: fixed; top: 72px; left: 50%;
+      transform: translateX(-50%) translateY(-10px); z-index: 25;
+      padding: 10px 20px; border-radius: 999px;
+      background: var(--hud-bg); border: 1px solid var(--accent-gold);
+      backdrop-filter: blur(10px); color: var(--hud-text);
+      font-size: 0.82rem; font-weight: 500;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s, transform 0.28s;
-      text-align: center;
-      max-width: 86vw;
+      opacity: 0; pointer-events: none; transition: opacity 0.28s, transform 0.28s;
+      text-align: center; max-width: 86vw;
     }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    #toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* ---- Bottom Controls (D-Pad + Action + Book) ---- */
+    /* Bottom Controls */
     .bottom-controls {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      right: 20px;
-      z-index: 18;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
+      position: fixed; bottom: 20px; left: 20px; right: 20px; z-index: 18;
+      display: flex; align-items: flex-end; justify-content: space-between;
       pointer-events: none;
     }
-
     .dpad {
-      pointer-events: auto;
-      display: grid;
-      grid-template-columns: repeat(3, 46px);
-      grid-template-rows: repeat(3, 46px);
-      gap: 5px;
-      padding: 6px;
-      border-radius: 22px;
-      background: var(--hud-bg);
-      border: 1px solid var(--hud-border);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      pointer-events: auto; display: grid;
+      grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px);
+      gap: 5px; padding: 6px; border-radius: 22px;
+      background: var(--hud-bg); border: 1px solid var(--hud-border);
+      backdrop-filter: blur(10px); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
     }
-
     .dpad-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 13px;
-      border: 1px solid var(--hud-border);
-      background: var(--pill-bg);
-      color: var(--hud-text);
-      font-size: 1.05rem;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      touch-action: none;
+      width: 46px; height: 46px; border-radius: 13px;
+      border: 1px solid var(--hud-border); background: var(--pill-bg);
+      color: var(--hud-text); font-size: 1.05rem;
+      display: grid; place-items: center; cursor: pointer; touch-action: none;
       transition: background 0.12s, transform 0.1s;
     }
+    .dpad-btn:active, .dpad-btn.active { background: var(--accent); color: #fff; transform: scale(0.94); }
+    .dpad-center { display: grid; place-items: center; font-size: 0.62rem; color: var(--hud-muted); font-weight: 600; }
 
-    .dpad-btn:active, .dpad-btn.active {
-      background: var(--accent);
-      color: #fff;
-      transform: scale(0.94);
-    }
-
-    .dpad-center {
-      display: grid;
-      place-items: center;
-      font-size: 0.62rem;
-      color: var(--hud-muted);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-    }
-
-    .action-cluster {
-      pointer-events: auto;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-    }
-
+    .action-cluster { pointer-events: auto; display: flex; align-items: flex-end; gap: 10px; }
     .ctrl-circle-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: var(--hud-bg);
-      border: 1.5px solid var(--hud-border);
-      backdrop-filter: blur(10px);
-      color: var(--hud-text);
-      cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; width: 68px; height: 68px; border-radius: 50%;
+      background: var(--hud-bg); border: 1.5px solid var(--hud-border);
+      backdrop-filter: blur(10px); color: var(--hud-text); cursor: pointer;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
-      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+      transition: transform 0.15s, border-color 0.2s;
     }
-
-    .ctrl-circle-btn:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-gold);
-    }
-
-    .ctrl-circle-btn:active {
-      transform: scale(0.94);
-    }
-
-    .ctrl-circle-btn.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    .ctrl-circle-btn .ico {
-      font-size: 1.25rem;
-      line-height: 1;
-    }
-
-    .ctrl-circle-btn .lbl {
-      font-size: 0.6rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
+    .ctrl-circle-btn:hover { transform: translateY(-2px); border-color: var(--accent-gold); }
+    .ctrl-circle-btn:active { transform: scale(0.94); }
+    .ctrl-circle-btn.primary { background: var(--accent); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+    .ctrl-circle-btn .ico { font-size: 1.25rem; line-height: 1; }
+    .ctrl-circle-btn .lbl { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 
     .key-hint {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: var(--hud-bg);
-      border: 1px solid var(--hud-border);
-      color: var(--hud-muted);
-      font-size: 0.7rem;
-      pointer-events: none;
-      backdrop-filter: blur(8px);
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      z-index: 12; padding: 5px 14px; border-radius: 999px;
+      background: var(--hud-bg); border: 1px solid var(--hud-border);
+      color: var(--hud-muted); font-size: 0.7rem; pointer-events: none;
+      backdrop-filter: blur(8px); white-space: nowrap;
     }
-
-    @media (max-width: 780px) {
+    @media (max-width: 820px) {
       .key-hint { display: none; }
       .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); }
       .dpad-btn { width: 42px; height: 42px; }
       .minimap-wrap { width: 88px; height: 88px; }
     }
 
-    /* ---- Zelda-Style NPC Dialogue Box ---- */
+    /* NPC Dialogue Box */
     #dialogueBox {
-      position: fixed;
-      bottom: 26px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 35;
-      width: min(92vw, 560px);
-      padding: 20px 24px 18px;
-      border-radius: 18px;
-      background: var(--book-page);
-      border: 2px solid var(--accent-gold);
-      color: var(--book-ink);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
-      display: none;
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+      z-index: 35; width: min(92vw, 560px); padding: 20px 24px 18px;
+      border-radius: 18px; background: var(--book-page);
+      border: 2px solid var(--accent-gold); color: var(--book-ink);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42); display: none;
     }
-
-    #dialogueBox.open {
-      display: block;
-    }
-
+    #dialogueBox.open { display: block; }
     .dlg-speaker {
-      display: inline-block;
-      padding: 3px 12px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.68rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
+      display: inline-block; padding: 3px 12px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: 0.68rem;
+      font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;
     }
-
-    .dlg-text {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 1.32rem;
-      line-height: 1.48;
-      margin-bottom: 16px;
-    }
-
-    .dlg-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
+    .dlg-text { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.32rem; line-height: 1.48; margin-bottom: 16px; }
+    .dlg-actions { display: flex; justify-content: flex-end; gap: 10px; }
     .dlg-btn {
-      padding: 8px 18px;
-      border-radius: 999px;
-      border: 1px solid var(--hud-border);
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 8px 18px; border-radius: 999px; border: 1px solid var(--hud-border);
+      background: var(--accent); color: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
 
-    .dlg-btn.secondary {
-      background: transparent;
-      color: var(--book-ink);
-    }
-
-    /* ---- Interactive Herbarium Field Book Modal ---- */
+    /* Herbarium Field Book Modal */
     #bookBackdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      display: none;
-      place-items: center;
-      background: rgba(8, 14, 20, 0.62);
-      backdrop-filter: blur(8px);
-      padding: 18px;
+      position: fixed; inset: 0; z-index: 40; display: none; place-items: center;
+      background: rgba(8, 14, 20, 0.62); backdrop-filter: blur(8px); padding: 18px;
     }
-
-    #bookBackdrop.open {
-      display: grid;
-    }
-
+    #bookBackdrop.open { display: grid; }
     .herb-book {
-      position: relative;
-      width: min(95vw, 920px);
-      height: min(88vh, 620px);
-      background: var(--book-cover);
-      padding: 12px;
-      border-radius: 18px;
+      position: relative; width: min(95vw, 920px); height: min(88vh, 620px);
+      background: var(--book-cover); padding: 12px; border-radius: 18px;
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 0;
-      overflow: hidden;
+      display: grid; grid-template-columns: 1fr 1.15fr; overflow: hidden;
     }
-
-    .book-pane {
-      background: var(--book-page);
-      color: var(--book-ink);
-      padding: 24px 26px;
-      overflow-y: auto;
-      position: relative;
-    }
-
-    .book-pane.left {
-      border-radius: 10px 0 0 10px;
-      border-right: 1px solid var(--book-line);
-      background: linear-gradient(to left, rgba(0,0,0,0.06), transparent 22px), var(--book-page);
-    }
-
-    .book-pane.right {
-      border-radius: 0 10px 10px 0;
-      background: linear-gradient(to right, rgba(0,0,0,0.06), transparent 22px), var(--book-page-alt);
-      display: flex;
-      flex-direction: column;
-    }
-
+    .book-pane { background: var(--book-page); color: var(--book-ink); padding: 24px 26px; overflow-y: auto; position: relative; }
+    .book-pane.left { border-radius: 10px 0 0 10px; border-right: 1px solid var(--book-line); background: linear-gradient(to left, rgba(0,0,0,0.06), transparent 22px), var(--book-page); }
+    .book-pane.right { border-radius: 0 10px 10px 0; background: linear-gradient(to right, rgba(0,0,0,0.06), transparent 22px), var(--book-page-alt); display: flex; flex-direction: column; }
     @media (max-width: 740px) {
-      .herb-book {
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr 1fr;
-        height: 90vh;
-      }
+      .herb-book { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: 90vh; }
       .book-pane.left { border-radius: 10px 10px 0 0; border-right: none; border-bottom: 1px solid var(--book-line); }
       .book-pane.right { border-radius: 0 0 10px 10px; }
     }
-
     .book-close {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      z-index: 5;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--book-line);
-      background: var(--book-page);
-      color: var(--book-ink);
-      font-size: 1.2rem;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
+      position: absolute; top: 18px; right: 18px; z-index: 5;
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--book-line);
+      background: var(--book-page); color: var(--book-ink); font-size: 1.2rem;
+      cursor: pointer; display: grid; place-items: center;
     }
-
-    .book-header {
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--book-line);
-    }
-
-    .book-header h2 {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 1.9rem;
-      font-weight: 500;
-      line-height: 1.1;
-    }
-
-    .book-progress {
-      font-size: 0.76rem;
-      color: var(--hud-muted);
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .book-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-      gap: 10px;
-    }
-
+    .book-header { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--book-line); }
+    .book-header h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.9rem; font-weight: 500; line-height: 1.1; }
+    .book-progress { font-size: 0.76rem; color: var(--hud-muted); margin-top: 4px; display: flex; justify-content: space-between; }
+    .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
     .entry-card {
-      padding: 10px 8px;
-      border-radius: 10px;
-      border: 1px solid var(--book-line);
-      background: rgba(138, 116, 82, 0.06);
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.18s, transform 0.15s, background 0.18s;
+      padding: 10px 8px; border-radius: 10px; border: 1px solid var(--book-line);
+      background: rgba(138, 116, 82, 0.06); text-align: center; cursor: pointer;
+      transition: border-color 0.18s, transform 0.15s;
     }
-
-    .entry-card:hover {
-      border-color: var(--accent-gold);
-      transform: translateY(-2px);
-    }
-
-    .entry-card.selected {
-      border-color: var(--accent);
-      background: rgba(77, 124, 88, 0.14);
-    }
-
-    .entry-card.locked {
-      opacity: 0.52;
-    }
-
-    .entry-thumb {
-      width: 54px;
-      height: 54px;
-      margin: 0 auto 6px;
-      display: grid;
-      place-items: center;
-    }
-
-    .entry-name {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 0.96rem;
-      font-weight: 600;
-      line-height: 1.15;
-    }
-
-    .entry-count {
-      font-size: 0.66rem;
-      color: var(--hud-muted);
-      margin-top: 2px;
-    }
-
+    .entry-card:hover { border-color: var(--accent-gold); transform: translateY(-2px); }
+    .entry-card.selected { border-color: var(--accent); background: rgba(77, 124, 88, 0.14); }
+    .entry-card.locked { opacity: 0.52; }
+    .entry-thumb { width: 54px; height: 54px; margin: 0 auto 6px; display: grid; place-items: center; }
+    .entry-name { font-family: "Cormorant Garamond", Georgia, serif; font-size: 0.96rem; font-weight: 600; line-height: 1.15; }
+    .entry-count { font-size: 0.66rem; color: var(--hud-muted); margin-top: 2px; }
     .detail-art {
-      width: 148px;
-      height: 148px;
-      margin: 8px auto 14px;
-      border-radius: 50%;
-      border: 1px dashed var(--book-line);
-      display: grid;
-      place-items: center;
+      width: 148px; height: 148px; margin: 8px auto 14px; border-radius: 50%;
+      border: 1px dashed var(--book-line); display: grid; place-items: center;
       background: rgba(138, 116, 82, 0.06);
     }
-
-    .detail-title {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 2rem;
-      font-weight: 500;
-      text-align: center;
-      line-height: 1.1;
-    }
-
-    .detail-latin {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic;
-      font-size: 1.05rem;
-      color: var(--hud-muted);
-      text-align: center;
-      margin-bottom: 12px;
-    }
-
-    .detail-tags {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .detail-tag {
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--book-line);
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .detail-lore {
-      font-size: 0.88rem;
-      line-height: 1.65;
-      margin-bottom: 16px;
-    }
-
-    .book-footer {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--book-line);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.72rem;
-      color: var(--hud-muted);
-    }
-
-    .reset-link {
-      background: none;
-      border: none;
-      color: var(--hud-muted);
-      text-decoration: underline;
-      font-size: 0.7rem;
-      cursor: pointer;
-    }
+    .detail-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 2rem; font-weight: 500; text-align: center; line-height: 1.1; }
+    .detail-latin { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 1.05rem; color: var(--hud-muted); text-align: center; margin-bottom: 12px; }
+    .detail-tags { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .detail-tag { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--book-line); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .detail-lore { font-size: 0.88rem; line-height: 1.65; margin-bottom: 16px; }
+    .book-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--book-line); display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--hud-muted); }
+    .reset-link { background: none; border: none; color: var(--hud-muted); text-decoration: underline; font-size: 0.7rem; cursor: pointer; }
   </style>
 </head>
 <body>
 
-  <!-- 3D Forest World -->
-  <div id="gameWrap">
-    <canvas id="gameCanvas"></canvas>
-  </div>
+  <div id="gameWrap"><canvas id="gameCanvas"></canvas></div>
 
-  <!-- Floating Navigation Pills (Header Removed) -->
+  <!-- Floating Navigation Pills -->
   <nav class="top-nav" aria-label="Realm navigation">
     <a href="index.html#map" class="pill">← Clearing</a>
     <div class="top-nav-right">
@@ -723,25 +305,32 @@
     </div>
   </nav>
 
-  <!-- Mini-map & Current Zone -->
+  <!-- Mini-map & Zone -->
   <aside class="left-hud">
-    <div class="minimap-wrap">
-      <canvas id="minimapCanvas" width="120" height="120"></canvas>
-    </div>
+    <div class="minimap-wrap"><canvas id="minimapCanvas" width="120" height="120"></canvas></div>
     <div class="zone-badge">
       <small id="zoneTier">Zone I</small>
       <strong id="zoneName">Sunlit Clearing</strong>
     </div>
   </aside>
 
-  <!-- Active Quest Tracker -->
-  <aside class="quest-tracker" id="questTracker">
-    <div class="quest-tracker-eyebrow">Active Quest</div>
-    <div class="quest-tracker-title" id="questTitle">Meet Elder Rowen</div>
-    <div class="quest-tracker-goal" id="questGoal">Walk toward the glowing lantern near the pond and press E to talk.</div>
+  <!-- Quest Tracker & 360° Camera Zoom Controls -->
+  <aside class="right-hud">
+    <div class="quest-tracker">
+      <div class="quest-tracker-eyebrow">
+        <span>Active Quest</span>
+        <span id="questCountBadge">0 / 6</span>
+      </div>
+      <div class="quest-tracker-title" id="questTitle">Meet Elder Rowen</div>
+      <div class="quest-tracker-goal" id="questGoal">Speak with Elder Rowen near the pond.</div>
+    </div>
+    <div class="cam-controls" aria-label="Camera zoom controls">
+      <button type="button" class="cam-btn" id="zoomInBtn" title="Zoom in">+</button>
+      <button type="button" class="cam-btn" id="zoomOutBtn" title="Zoom out">−</button>
+      <button type="button" class="cam-btn" id="camResetBtn" title="Reset 360° camera">⟲</button>
+    </div>
   </aside>
 
-  <!-- Center Prompts -->
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="interactPrompt"></div>
 
@@ -749,13 +338,13 @@
   <div class="bottom-controls">
     <div class="dpad" aria-label="Movement controls">
       <div></div>
-      <button type="button" class="dpad-btn" data-dir="up" aria-label="Move up">▲</button>
+      <button type="button" class="dpad-btn" data-dir="up" aria-label="Move forward">▲</button>
       <div></div>
       <button type="button" class="dpad-btn" data-dir="left" aria-label="Move left">◀</button>
       <div class="dpad-center">MOVE</div>
       <button type="button" class="dpad-btn" data-dir="right" aria-label="Move right">▶</button>
       <div></div>
-      <button type="button" class="dpad-btn" data-dir="down" aria-label="Move down">▼</button>
+      <button type="button" class="dpad-btn" data-dir="down" aria-label="Move back">▼</button>
       <div></div>
     </div>
 
@@ -771,20 +360,19 @@
     </div>
   </div>
 
-  <div class="key-hint">WASD / Arrows to explore · E / Space to gather &amp; talk · B for Field Book</div>
+  <div class="key-hint">WASD / Arrows to move · Drag to orbit 360° · Scroll to zoom · E to gather/talk · B for Book</div>
 
   <!-- NPC Dialogue Box -->
-  <section id="dialogueBox" role="dialog" aria-modal="true" aria-label="NPC Dialogue">
+  <section id="dialogueBox" role="dialog" aria-modal="true">
     <div class="dlg-speaker" id="dlgSpeaker">Elder Rowen</div>
     <p class="dlg-text" id="dlgText"></p>
     <div class="dlg-actions" id="dlgActions"></div>
   </section>
 
   <!-- Pressed Herbarium Field Book -->
-  <div id="bookBackdrop" role="dialog" aria-modal="true" aria-label="Pressed Herbarium Book">
+  <div id="bookBackdrop" role="dialog" aria-modal="true">
     <div class="herb-book">
       <button type="button" class="book-close" id="bookClose" aria-label="Close book">×</button>
-
       <div class="book-pane left">
         <div class="book-header">
           <h2>Pressed Herbarium</h2>
@@ -795,7 +383,6 @@
         </div>
         <div class="book-grid" id="bookGrid"></div>
       </div>
-
       <div class="book-pane right">
         <div id="bookDetail"></div>
         <div class="book-footer">
@@ -806,13 +393,12 @@
     </div>
   </div>
 
-  <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
 (() => {
   /* =========================================================
-     1. THEME MANAGEMENT (Daylight & Moonlit — Full Page + 3D)
+     1. THEME MANAGEMENT
      ========================================================= */
   let isMoonlit = localStorage.getItem('whitewood-theme') === 'moonlit';
   const themeBtn = document.getElementById('themeToggle');
@@ -822,7 +408,6 @@
     themeBtn.textContent = isMoonlit ? '☀️ Daylight' : '🌙 Moonlit';
     if (typeof updateSceneTheme === 'function') updateSceneTheme();
   }
-
   themeBtn.addEventListener('click', () => {
     isMoonlit = !isMoonlit;
     localStorage.setItem('whitewood-theme', isMoonlit ? 'moonlit' : 'daylight');
@@ -831,7 +416,7 @@
   });
 
   /* =========================================================
-     2. SELF-CONTAINED WEB AUDIO SYNTHESIZER
+     2. WEB AUDIO SYNTH
      ========================================================= */
   let audioCtx;
   function ensureAudio() {
@@ -841,163 +426,122 @@
   function playChime(freq = 659.25, duration = 0.45, type = 'sine', vol = 0.06) {
     try {
       ensureAudio();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
       gain.gain.setValueAtTime(vol, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
       osc.connect(gain).connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration + 0.05);
+      osc.start(); osc.stop(audioCtx.currentTime + duration + 0.05);
     } catch {}
   }
   function playFanfare() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-      setTimeout(() => playChime(f, 0.55, 'triangle', 0.07), i * 110);
-    });
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playChime(f, 0.55, 'triangle', 0.07), i * 110));
   }
 
   /* =========================================================
-     3. BOTANICAL SPECIES CATALOG (12 Species across 3 Zones)
+     3. BOTANICAL SPECIES CATALOG
      ========================================================= */
   const SPECIES = [
-    // Zone 1: Sunlit Clearing
-    {
-      id: 'wood_fern', name: 'Wood Fern', latin: 'Dryopteris sylvatica',
-      zone: 1, zoneName: 'Sunlit Clearing', rarity: 'Common',
-      color: '#4e8c57', accent: '#8ad18c', shape: 'fern',
-      lore: 'Soft arched fronds that uncurl at dawn. Forest travelers press them between pages to keep the scent of damp moss.'
-    },
-    {
-      id: 'dew_clover', name: 'Dewdrop Clover', latin: 'Trifolium roris',
-      zone: 1, zoneName: 'Sunlit Clearing', rarity: 'Common',
-      color: '#69b56c', accent: '#f7f3c8', shape: 'clover',
-      lore: 'Four-leafed meadow clover that traps tiny pearls of morning dew long after the sun rises.'
-    },
-    {
-      id: 'whitewood_daisy', name: 'Whitewood Daisy', latin: 'Bellis alba',
-      zone: 1, zoneName: 'Sunlit Clearing', rarity: 'Common',
-      color: '#fffbf0', accent: '#f4c553', shape: 'daisy',
-      lore: 'Bright ivory petals surrounding a warm golden disc. Said to nod gently toward hidden forest trails.'
-    },
-    {
-      id: 'pond_lotus', name: 'Pond Lotus', latin: 'Nelumbo serena',
-      zone: 1, zoneName: 'Sunlit Clearing', rarity: 'Uncommon',
-      color: '#f5b5c8', accent: '#fde18a', shape: 'lotus',
-      lore: 'Blooms exclusively along the clearing’s still pool, opening widest when ripples kiss its pad.'
-    },
-    // Zone 2: Birchwood Thicket
-    {
-      id: 'briar_rose', name: 'Briar Rose', latin: 'Rosa lanterna',
-      zone: 2, zoneName: 'Birchwood Thicket', rarity: 'Uncommon',
-      color: '#e66c88', accent: '#ffd6e0', shape: 'rose',
-      lore: 'Wild climbing rose whose blush petals hold a faint warmth, like paper lanterns hung on birch branches.'
-    },
-    {
-      id: 'dusk_foxglove', name: 'Dusk Foxglove', latin: 'Digitalis vespera',
-      zone: 2, zoneName: 'Birchwood Thicket', rarity: 'Uncommon',
-      color: '#8f6bd9', accent: '#e3cfff', shape: 'spire',
-      lore: 'Tall spires of violet bells. Folklore insists woodland sprites use the speckled blossoms as thimbles.'
-    },
-    {
-      id: 'silver_birchbell', name: 'Silver Birchbell', latin: 'Campanula argentea',
-      zone: 2, zoneName: 'Birchwood Thicket', rarity: 'Rare',
-      color: '#bfe8f5', accent: '#ffffff', shape: 'bell',
-      lore: 'Translucent sky-blue bells that chime almost inaudibly whenever a breeze passes through the birch grove.'
-    },
-    {
-      id: 'amber_chanterelle', name: 'Amber Chanterelle', latin: 'Cantharellus aureus',
-      zone: 2, zoneName: 'Birchwood Thicket', rarity: 'Rare',
-      color: '#f0a23b', accent: '#ffe1a8', shape: 'mushroom',
-      lore: 'Golden trumpet-shaped woodland fungi with a delicate apricot aroma, thriving at the roots of old birches.'
-    },
-    // Zone 3: Moonlit Hollow
-    {
-      id: 'lunar_orchid', name: 'Lunar Orchid', latin: 'Phalaenopsis lunae',
-      zone: 3, zoneName: 'Moonlit Hollow', rarity: 'Rare',
-      color: '#8cb8ff', accent: '#e6f4ff', shape: 'orchid',
-      lore: 'Velvety crescent petals that drink starlight. Even in daylight, its center shimmers with a pale silver glow.'
-    },
-    {
-      id: 'starlight_moss', name: 'Starlight Moss', latin: 'Bryum stellatum',
-      zone: 3, zoneName: 'Moonlit Hollow', rarity: 'Epic',
-      color: '#63e6d6', accent: '#d6fff9', shape: 'moss',
-      lore: 'Cushions of emerald-cyan moss speckled with bioluminescent spores that twinkle like constellations.'
-    },
-    {
-      id: 'ghostpipe', name: 'Ghostpipe Bloom', latin: 'Monotropa crystallina',
-      zone: 3, zoneName: 'Moonlit Hollow', rarity: 'Epic',
-      color: '#d6c8ff', accent: '#ffffff', shape: 'bell',
-      lore: 'Porcelain-white nodding stems that need no sunlight, drawing sustenance quietly from ancient tree roots.'
-    },
-    {
-      id: 'aurelia_crown', name: 'Aurelia Crown', latin: 'Corona aurelia',
-      zone: 3, zoneName: 'Moonlit Hollow', rarity: 'Legendary',
-      color: '#ffe07d', accent: '#fff9db', shape: 'crown',
-      lore: 'The rarest bloom in Whitewood—a radiant golden-petal blossom that only appears to dedicated archivists.'
-    }
+    { id: 'wood_fern', name: 'Wood Fern', latin: 'Dryopteris sylvatica', zone: 1, zoneName: 'Sunlit Clearing', rarity: 'Common', color: '#4e8c57', accent: '#8ad18c', shape: 'fern', lore: 'Soft arched fronds that uncurl at dawn. Forest travelers press them between pages to keep the scent of damp moss.' },
+    { id: 'dew_clover', name: 'Dewdrop Clover', latin: 'Trifolium roris', zone: 1, zoneName: 'Sunlit Clearing', rarity: 'Common', color: '#69b56c', accent: '#f7f3c8', shape: 'clover', lore: 'Four-leafed meadow clover that traps tiny pearls of morning dew long after the sun rises.' },
+    { id: 'whitewood_daisy', name: 'Whitewood Daisy', latin: 'Bellis alba', zone: 1, zoneName: 'Sunlit Clearing', rarity: 'Common', color: '#fffbf0', accent: '#f4c553', shape: 'daisy', lore: 'Bright ivory petals surrounding a warm golden disc. Said to nod gently toward hidden forest trails.' },
+    { id: 'pond_lotus', name: 'Pond Lotus', latin: 'Nelumbo serena', zone: 1, zoneName: 'Sunlit Clearing', rarity: 'Uncommon', color: '#f5b5c8', accent: '#fde18a', shape: 'lotus', lore: 'Blooms exclusively along the clearing’s still pool, opening widest when ripples kiss its pad.' },
+    { id: 'briar_rose', name: 'Briar Rose', latin: 'Rosa lanterna', zone: 2, zoneName: 'Birchwood Thicket', rarity: 'Uncommon', color: '#e66c88', accent: '#ffd6e0', shape: 'rose', lore: 'Wild climbing rose whose blush petals hold a faint warmth, like paper lanterns hung on birch branches.' },
+    { id: 'dusk_foxglove', name: 'Dusk Foxglove', latin: 'Digitalis vespera', zone: 2, zoneName: 'Birchwood Thicket', rarity: 'Uncommon', color: '#8f6bd9', accent: '#e3cfff', shape: 'spire', lore: 'Tall spires of violet bells. Folklore insists woodland sprites use the speckled blossoms as thimbles.' },
+    { id: 'silver_birchbell', name: 'Silver Birchbell', latin: 'Campanula argentea', zone: 2, zoneName: 'Birchwood Thicket', rarity: 'Rare', color: '#bfe8f5', accent: '#ffffff', shape: 'bell', lore: 'Translucent sky-blue bells that chime almost inaudibly whenever a breeze passes through the birch grove.' },
+    { id: 'amber_chanterelle', name: 'Amber Chanterelle', latin: 'Cantharellus aureus', zone: 2, zoneName: 'Birchwood Thicket', rarity: 'Rare', color: '#f0a23b', accent: '#ffe1a8', shape: 'mushroom', lore: 'Golden trumpet-shaped woodland fungi with a delicate apricot aroma, thriving at the roots of old birches.' },
+    { id: 'lunar_orchid', name: 'Lunar Orchid', latin: 'Phalaenopsis lunae', zone: 3, zoneName: 'Moonlit Hollow', rarity: 'Rare', color: '#8cb8ff', accent: '#e6f4ff', shape: 'orchid', lore: 'Velvety crescent petals that drink starlight. Even in daylight, its center shimmers with a pale silver glow.' },
+    { id: 'starlight_moss', name: 'Starlight Moss', latin: 'Bryum stellatum', zone: 3, zoneName: 'Moonlit Hollow', rarity: 'Epic', color: '#63e6d6', accent: '#d6fff9', shape: 'moss', lore: 'Cushions of emerald-cyan moss speckled with bioluminescent spores that twinkle like constellations.' },
+    { id: 'ghostpipe', name: 'Ghostpipe Bloom', latin: 'Monotropa crystallina', zone: 3, zoneName: 'Moonlit Hollow', rarity: 'Epic', color: '#d6c8ff', accent: '#ffffff', shape: 'bell', lore: 'Porcelain-white nodding stems that need no sunlight, drawing sustenance quietly from ancient tree roots.' },
+    { id: 'aurelia_crown', name: 'Aurelia Crown', latin: 'Corona aurelia', zone: 3, zoneName: 'Moonlit Hollow', rarity: 'Legendary', color: '#ffe07d', accent: '#fff9db', shape: 'crown', lore: 'The rarest bloom in Whitewood—a radiant golden-petal blossom that only appears to dedicated archivists.' }
   ];
-
   const SPECIES_MAP = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 
-  /* ---- Custom Botanical SVG Illustrations for the Field Book ---- */
   function getBotanicalSVG(sp, locked = false) {
     const col = locked ? '#888' : sp.color;
     const acc = locked ? '#aaa' : sp.accent;
     const filter = locked ? 'opacity="0.35"' : '';
     let inner = '';
     if (sp.shape === 'fern') {
-      inner = `<path d="M50 86 Q48 50 50 14" stroke="${col}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        <path d="M50 70 Q30 62 22 52 M50 70 Q70 62 78 52 M50 54 Q28 45 24 35 M50 54 Q72 45 76 35 M50 38 Q34 30 32 22 M50 38 Q66 30 68 22" stroke="${acc}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      inner = `<path d="M50 86 Q48 50 50 14" stroke="${col}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M50 70 Q30 62 22 52 M50 70 Q70 62 78 52 M50 54 Q28 45 24 35 M50 54 Q72 45 76 35 M50 38 Q34 30 32 22 M50 38 Q66 30 68 22" stroke="${acc}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
     } else if (sp.shape === 'clover') {
-      inner = `<path d="M50 86 Q48 64 50 50" stroke="#4d8556" stroke-width="3" fill="none"/>
-        <circle cx="38" cy="40" r="14" fill="${col}"/><circle cx="62" cy="40" r="14" fill="${col}"/>
-        <circle cx="38" cy="58" r="13" fill="${col}"/><circle cx="62" cy="58" r="13" fill="${col}"/>
-        <circle cx="50" cy="49" r="5" fill="${acc}"/>`;
+      inner = `<path d="M50 86 Q48 64 50 50" stroke="#4d8556" stroke-width="3" fill="none"/><circle cx="38" cy="40" r="14" fill="${col}"/><circle cx="62" cy="40" r="14" fill="${col}"/><circle cx="38" cy="58" r="13" fill="${col}"/><circle cx="62" cy="58" r="13" fill="${col}"/><circle cx="50" cy="49" r="5" fill="${acc}"/>`;
     } else if (sp.shape === 'daisy' || sp.shape === 'crown') {
-      for (let i = 0; i < 10; i++) {
-        const a = i * 36;
-        inner += `<ellipse cx="50" cy="24" rx="6" ry="16" fill="${col}" transform="rotate(${a} 50 48)"/>`;
-      }
+      for (let i = 0; i < 10; i++) inner += `<ellipse cx="50" cy="24" rx="6" ry="16" fill="${col}" transform="rotate(${i * 36} 50 48)"/>`;
       inner += `<circle cx="50" cy="48" r="11" fill="${acc}"/>`;
     } else if (sp.shape === 'lotus' || sp.shape === 'rose') {
-      for (let i = 0; i < 8; i++) {
-        const a = i * 45;
-        inner += `<ellipse cx="50" cy="30" rx="10" ry="18" fill="${col}" opacity="0.88" transform="rotate(${a} 50 50)"/>`;
-      }
+      for (let i = 0; i < 8; i++) inner += `<ellipse cx="50" cy="30" rx="10" ry="18" fill="${col}" opacity="0.88" transform="rotate(${i * 45} 50 50)"/>`;
       inner += `<circle cx="50" cy="50" r="9" fill="${acc}"/>`;
     } else if (sp.shape === 'spire') {
-      inner = `<path d="M50 86 L50 16" stroke="#4a7554" stroke-width="3.5" stroke-linecap="round"/>
-        <ellipse cx="38" cy="64" rx="9" ry="6" fill="${col}" transform="rotate(-25 38 64)"/>
-        <ellipse cx="62" cy="56" rx="9" ry="6" fill="${col}" transform="rotate(25 62 56)"/>
-        <ellipse cx="39" cy="42" rx="8" ry="5.5" fill="${col}" transform="rotate(-20 39 42)"/>
-        <ellipse cx="60" cy="34" rx="7.5" ry="5" fill="${acc}" transform="rotate(20 60 34)"/>
-        <ellipse cx="50" cy="20" rx="6" ry="8" fill="${acc}"/>`;
+      inner = `<path d="M50 86 L50 16" stroke="#4a7554" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="38" cy="64" rx="9" ry="6" fill="${col}" transform="rotate(-25 38 64)"/><ellipse cx="62" cy="56" rx="9" ry="6" fill="${col}" transform="rotate(25 62 56)"/><ellipse cx="39" cy="42" rx="8" ry="5.5" fill="${col}" transform="rotate(-20 39 42)"/><ellipse cx="60" cy="34" rx="7.5" ry="5" fill="${acc}" transform="rotate(20 60 34)"/><ellipse cx="50" cy="20" rx="6" ry="8" fill="${acc}"/>`;
     } else if (sp.shape === 'mushroom') {
-      inner = `<path d="M43 84 Q45 60 44 48 L56 48 Q55 60 57 84 Z" fill="${acc}"/>
-        <path d="M20 50 Q50 16 80 50 Q50 60 20 50 Z" fill="${col}"/>`;
+      inner = `<path d="M43 84 Q45 60 44 48 L56 48 Q55 60 57 84 Z" fill="${acc}"/><path d="M20 50 Q50 16 80 50 Q50 60 20 50 Z" fill="${col}"/>`;
     } else if (sp.shape === 'moss') {
-      inner = `<ellipse cx="50" cy="66" rx="32" ry="16" fill="#2d6e62"/>
-        <ellipse cx="42" cy="58" rx="18" ry="12" fill="${col}"/>
-        <ellipse cx="60" cy="60" rx="16" ry="10" fill="${col}"/>
-        <circle cx="36" cy="52" r="3" fill="${acc}"/><circle cx="52" cy="48" r="3.5" fill="${acc}"/><circle cx="66" cy="55" r="2.8" fill="${acc}"/>`;
+      inner = `<ellipse cx="50" cy="66" rx="32" ry="16" fill="#2d6e62"/><ellipse cx="42" cy="58" rx="18" ry="12" fill="${col}"/><ellipse cx="60" cy="60" rx="16" ry="10" fill="${col}"/><circle cx="36" cy="52" r="3" fill="${acc}"/><circle cx="52" cy="48" r="3.5" fill="${acc}"/><circle cx="66" cy="55" r="2.8" fill="${acc}"/>`;
     } else {
-      inner = `<path d="M50 86 Q50 56 44 34" stroke="#4d8556" stroke-width="3" fill="none"/>
-        <path d="M30 40 Q44 16 58 40 Q44 50 30 40 Z" fill="${col}"/>
-        <path d="M46 46 Q62 24 72 48 Q58 58 46 46 Z" fill="${acc}" opacity="0.9"/>
-        <circle cx="50" cy="38" r="5" fill="#fff"/>`;
+      inner = `<path d="M50 86 Q50 56 44 34" stroke="#4d8556" stroke-width="3" fill="none"/><path d="M30 40 Q44 16 58 40 Q44 50 30 40 Z" fill="${col}"/><path d="M46 46 Q62 24 72 48 Q58 58 46 46 Z" fill="${acc}" opacity="0.9"/><circle cx="50" cy="38" r="5" fill="#fff"/>`;
     }
     return `<svg viewBox="0 0 100 100" width="100%" height="100%" ${filter}>${inner}</svg>`;
   }
 
   /* =========================================================
-     4. SAVE STATE & QUEST PROGRESSION
+     4. EXPANDED 6-QUEST SYSTEM & SAVE STATE
      ========================================================= */
-  const SAVE_KEY = 'whitewood-herbarium-save-v1';
+  const QUESTS = [
+    {
+      id: 'q1', npc: 'rowen', title: 'The Meadow’s First Press',
+      req: { wood_fern: 2, dew_clover: 2 },
+      intro: 'Welcome to Whitewood’s living herbarium! Before I lift the golden ward to the Birchwood Thicket, gather 2 Wood Ferns and 2 Dewdrop Clovers here in the clearing.',
+      complete: 'Splendid specimens! I shall dispel the golden ward—venture east into the Birchwood Thicket, or speak with me again for a pondside task.',
+      rewardToast: '✦ Birchwood Thicket Unlocked! New flora awaits.',
+      unlocksZone: 2
+    },
+    {
+      id: 'q2', npc: 'rowen', title: 'Pondside Petals',
+      req: { pond_lotus: 2, whitewood_daisy: 2 },
+      intro: 'One more favor in the clearing: bring me 2 Pond Lotuses from the water’s edge and 2 Whitewood Daisies. I’ll gift you a wider Botanist’s Satchel.',
+      complete: 'Lovely! Take this enchanted satchel—you can now gather herbs from further away.',
+      rewardToast: '✦ Reward: Botanist’s Satchel (wider gather reach)!',
+      perk: 'reach'
+    },
+    {
+      id: 'q3', npc: 'liora', title: 'Petals of the Deep Wood',
+      req: { briar_rose: 2, dusk_foxglove: 2 },
+      intro: 'Ah, Rowen sent you! The Birchwood hides delicate petals. Gather 2 Briar Roses and 2 Dusk Foxgloves, and I will unseal the violet ward to the Moonlit Hollow.',
+      complete: 'Exquisite! The violet ward is now lifted—step north into the Moonlit Hollow, or talk to me again for a rare fungi quest.',
+      rewardToast: '✦ Moonlit Hollow Unlocked! Legendary plants revealed.',
+      unlocksZone: 3
+    },
+    {
+      id: 'q4', npc: 'liora', title: 'Golden Canopy',
+      req: { silver_birchbell: 2, amber_chanterelle: 2 },
+      intro: 'Have you heard the Silver Birchbells chiming? Gather 2 Silver Birchbells and 2 Amber Chanterelles, and I’ll bless your lantern for the dark woods.',
+      complete: 'Marvelous! Your lantern now shines twice as bright across the Moonlit Hollow.',
+      rewardToast: '✦ Reward: Lantern Blessing (brighter light)!',
+      perk: 'lantern'
+    },
+    {
+      id: 'q5', npc: 'sylph', title: 'Echoes of Starlight',
+      req: { starlight_moss: 2, ghostpipe: 2 },
+      intro: 'Few reach the standing stones of the Moonlit Hollow. First, prove your eye in the dusk: gather 2 Starlight Moss and 2 Ghostpipe Blooms.',
+      complete: 'You read the night forest well. Speak with me once more when you are ready for the final trial.',
+      rewardToast: '✦ Echoes of Starlight Complete!'
+    },
+    {
+      id: 'q6', npc: 'sylph', title: 'Crown of Whitewood',
+      req: { lunar_orchid: 2, aurelia_crown: 1 },
+      intro: 'For your final trial, press 2 Lunar Orchids and the legendary Aurelia Crown into your Field Book.',
+      complete: 'You have gathered the rarest light of Whitewood! I name you Master of the Pressed Herbarium. Walk swiftly across every grove.',
+      rewardToast: '✦ Master Botanist Unlocked! Movement speed increased.',
+      perk: 'speed'
+    }
+  ];
+
+  const SAVE_KEY = 'whitewood-herbarium-save-v2';
   const defaultState = () => ({
-    collected: {},   // { speciesId: count }
-    questStage: 0,   // 0: intro, 1: Q1 active, 2: Zone2 unlocked/meet Liora, 3: Q2 active, 4: Zone3 unlocked/meet Sylph, 5: Q3 active, 6: Master!
+    collected: {},
+    accepted: [],
+    completed: [],
     selectedEntry: 'wood_fern'
   });
 
@@ -1006,63 +550,57 @@
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (raw && typeof raw === 'object') state = { ...defaultState(), ...raw };
   } catch {}
+  function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
 
-  function saveState() {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-  }
-
-  function getCount(id) { return state.collected[id] || 0; }
-  function getUniqueCount() { return Object.keys(state.collected).filter((k) => state.collected[k] > 0).length; }
-  function getTotalPicked() { return Object.values(state.collected).reduce((a, b) => a + b, 0); }
+  const getCount = (id) => state.collected[id] || 0;
+  const getUniqueCount = () => Object.keys(state.collected).filter((k) => state.collected[k] > 0).length;
+  const getTotalPicked = () => Object.values(state.collected).reduce((a, b) => a + b, 0);
+  const hasCompleted = (qid) => state.completed.includes(qid);
+  const hasAccepted = (qid) => state.accepted.includes(qid);
 
   function getUnlockedZone() {
-    if (state.questStage >= 4) return 3;
-    if (state.questStage >= 2) return 2;
+    if (hasCompleted('q3')) return 3;
+    if (hasCompleted('q1')) return 2;
     return 1;
   }
 
+  function isQuestReady(q) {
+    return Object.entries(q.req).every(([id, need]) => getCount(id) >= need);
+  }
+
+  function formatReqProgress(q) {
+    return Object.entries(q.req)
+      .map(([id, need]) => `${SPECIES_MAP[id].name} (${Math.min(need, getCount(id))}/${need})`)
+      .join(' · ');
+  }
+
   function updateQuestTrackerUI() {
+    document.getElementById('questCountBadge').textContent = `${state.completed.length} / ${QUESTS.length}`;
     const t = document.getElementById('questTitle');
     const g = document.getElementById('questGoal');
-    const s = state.questStage;
-    if (s === 0) {
-      t.textContent = 'Meet Elder Rowen';
-      g.textContent = 'Speak with Elder Rowen near the clearing pond (press E or tap Act).';
-    } else if (s === 1) {
-      const f = Math.min(2, getCount('wood_fern'));
-      const c = Math.min(2, getCount('dew_clover'));
-      t.textContent = 'The Meadow’s First Press';
-      g.textContent = (f >= 2 && c >= 2)
-        ? 'Return to Elder Rowen to dispel the Birchwood Ward!'
-        : `Gather Wood Fern (${f}/2) & Dewdrop Clover (${c}/2) in the Clearing.`;
-    } else if (s === 2) {
-      t.textContent = 'Enter the Birchwood';
-      g.textContent = 'The golden ward has faded! Venture deeper and speak with Keeper Liora.';
-    } else if (s === 3) {
-      const r = Math.min(2, getCount('briar_rose'));
-      const fx = Math.min(2, getCount('dusk_foxglove'));
-      t.textContent = 'Petals of the Deep Wood';
-      g.textContent = (r >= 2 && fx >= 2)
-        ? 'Return to Keeper Liora to open the Moonlit Hollow!'
-        : `Gather Briar Rose (${r}/2) & Dusk Foxglove (${fx}/2) in the Birchwood.`;
-    } else if (s === 4) {
-      t.textContent = 'The Moonlit Hollow';
-      g.textContent = 'The violet ward has lifted! Find Archivist Sylph among the outer standing stones.';
-    } else if (s === 5) {
-      const o = Math.min(1, getCount('lunar_orchid'));
-      const cr = Math.min(1, getCount('aurelia_crown'));
-      t.textContent = 'Crown of Whitewood';
-      g.textContent = (o >= 1 && cr >= 1)
-        ? 'Return to Archivist Sylph to claim your Master Botanist title!'
-        : `Gather Lunar Orchid (${o}/1) & Aurelia Crown (${cr}/1) in the Moonlit Hollow.`;
+
+    const activeQ = QUESTS.find((q) => hasAccepted(q.id) && !hasCompleted(q.id));
+    if (activeQ) {
+      t.textContent = activeQ.title;
+      g.textContent = isQuestReady(activeQ)
+        ? `Ready! Return to ${NPCS.find((n) => n.id === activeQ.npc).name}.`
+        : formatReqProgress(activeQ);
+      return;
+    }
+
+    const nextQ = QUESTS.find((q) => !hasCompleted(q.id));
+    if (nextQ) {
+      const npcName = NPCS.find((n) => n.id === nextQ.npc).name;
+      t.textContent = `Speak with ${npcName}`;
+      g.textContent = `Find ${npcName} to begin "${nextQ.title}".`;
     } else {
       t.textContent = 'Master of the Herbarium';
-      g.textContent = `Explore freely and complete your Field Book (${getUniqueCount()}/12 species).`;
+      g.textContent = `All 6 quests complete! Field Book: ${getUniqueCount()}/12 species.`;
     }
   }
 
   /* =========================================================
-     5. THREE.JS 3D FOREST ENGINE
+     5. THREE.JS 3D FOREST ENGINE (ENHANCED BACKGROUND)
      ========================================================= */
   const canvas = document.getElementById('gameCanvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -1071,1004 +609,12 @@
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.5, 220);
-
-  // Lighting
-  const hemiLight = new THREE.HemisphereLight(0xdff5e8, 0x4b6b50, 0.9);
-  scene.add(hemiLight);
-
-  const dirLight = new THREE.DirectionalLight(0xfff5dc, 1.05);
-  dirLight.position.set(28, 46, 22);
-  dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(1024, 1024);
-  dirLight.shadow.camera.near = 5;
-  dirLight.shadow.camera.far = 130;
-  const dCam = 48;
-  dirLight.shadow.camera.left = -dCam;
-  dirLight.shadow.camera.right = dCam;
-  dirLight.shadow.camera.top = dCam;
-  dirLight.shadow.camera.bottom = -dCam;
-  scene.add(dirLight);
-
-  /* ---- Terrain with Gentle Hills & Zone Coloring ---- */
-  const WORLD_RADIUS = 52;
-  const ZONE1_R = 20.5;
-  const ZONE2_R = 36.5;
-
-  function terrainHeight(x, z) {
-    const r = Math.hypot(x, z);
-    if (r < 9) return 0; // flat central clearing & pond
-    const blend = Math.min(1, (r - 9) / 10);
-    return (Math.sin(x * 0.11) * Math.cos(z * 0.11) * 0.75 + Math.sin((x + z) * 0.06) * 0.45) * blend;
-  }
-
-  const groundGeo = new THREE.PlaneGeometry(130, 130, 72, 72);
-  groundGeo.rotateX(-Math.PI / 2);
-  const posAttr = groundGeo.attributes.position;
-  const colors = [];
-  const cZone1 = new THREE.Color('#7db578');
-  const cZone2 = new THREE.Color('#5a9467');
-  const cZone3 = new THREE.Color('#39696b');
-  const cPath  = new THREE.Color('#c8b691');
-
-  for (let i = 0; i < posAttr.count; i++) {
-    const x = posAttr.getX(i);
-    const z = posAttr.getZ(i);
-    const y = terrainHeight(x, z);
-    posAttr.setY(i, y);
-
-    const r = Math.hypot(x, z);
-    const col = new THREE.Color();
-    if (r < ZONE1_R) col.copy(cZone1);
-    else if (r < ZONE2_R) col.copy(cZone1).lerp(cZone2, (r - ZONE1_R) / (ZONE2_R - ZONE1_R));
-    else col.copy(cZone2).lerp(cZone3, Math.min(1, (r - ZONE2_R) / 14));
-
-    // Soft dirt path leading north & east
-    const onPath = (Math.abs(x) < 1.9 && z > -20 && z < 8) || (Math.abs(z) < 1.7 && x > -5 && x < 20);
-    if (onPath && r > 4.5) col.lerp(cPath, 0.55);
-    colors.push(col.r, col.g, col.b);
-  }
-  groundGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  groundGeo.computeVertexNormals();
-
-  const groundMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.02 });
-  const groundMesh = new THREE.Mesh(groundGeo, groundMat);
-  groundMesh.receiveShadow = true;
-  scene.add(groundMesh);
-
-  /* ---- Clearing Lotus Pond ---- */
-  const POND_POS = { x: -5.5, z: -4.5, r: 4.8 };
-  const pondMat = new THREE.MeshStandardMaterial({
-    color: 0x56b6c7, roughness: 0.18, metalness: 0.15, transparent: true, opacity: 0.88
-  });
-  const pondMesh = new THREE.Mesh(new THREE.CircleGeometry(POND_POS.r, 32), pondMat);
-  pondMesh.rotation.x = -Math.PI / 2;
-  pondMesh.position.set(POND_POS.x, 0.06, POND_POS.z);
-  scene.add(pondMesh);
-
-  // Decorative stones around the pond
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9aa39d, roughness: 0.88 });
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * Math.PI * 2;
-    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45 + (i % 3) * 0.16, 0), stoneMat);
-    rock.position.set(POND_POS.x + Math.cos(a) * (POND_POS.r + 0.15), 0.16, POND_POS.z + Math.sin(a) * (POND_POS.r + 0.15));
-    rock.scale.y = 0.6;
-    rock.castShadow = true;
-    scene.add(rock);
-  }
-
-  /* ---- Trees, Standing Stones & Colliders ---- */
-  const colliders = []; // { x, z, r }
-
-  function createTree(x, z, type) {
-    const g = new THREE.Group();
-    const y = terrainHeight(x, z);
-    g.position.set(x, y, z);
-
-    const isBirch = type === 'birch';
-    const isAncient = type === 'ancient';
-
-    const trunkH = isAncient ? 4.4 : (isBirch ? 3.8 : 3.0);
-    const trunkMat = new THREE.MeshStandardMaterial({
-      color: isBirch ? 0xebe6dc : (isAncient ? 0x453d4f : 0x6e503b),
-      roughness: 0.9
-    });
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, trunkH, 7), trunkMat);
-    trunk.position.y = trunkH / 2;
-    trunk.castShadow = true;
-    g.add(trunk);
-
-    const leafCol = isAncient ? 0x305966 : (isBirch ? 0x6ca868 : 0x4a8251);
-    const leafMat = new THREE.MeshStandardMaterial({ color: leafCol, roughness: 0.85, flatShading: true });
-
-    if (isBirch) {
-      const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 0), leafMat);
-      c1.position.set(0, trunkH + 0.6, 0);
-      c1.castShadow = true;
-      const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), leafMat);
-      c2.position.set(0.65, trunkH - 0.1, 0.4);
-      g.add(c1, c2);
-    } else {
-      for (let i = 0; i < 3; i++) {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(2.0 - i * 0.42, 2.2, 7), leafMat);
-        cone.position.y = trunkH + i * 1.15;
-        cone.castShadow = true;
-        g.add(cone);
-      }
-    }
-
-    scene.add(g);
-    colliders.push({ x, z, r: 0.65 });
-  }
-
-  // Deterministic pseudo-random placement so forest is lush & navigable
-  let seed = 42;
-  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-
-  for (let i = 0; i < 115; i++) {
-    const angle = rand() * Math.PI * 2;
-    const r = 11.5 + rand() * (WORLD_RADIUS - 13);
-    const x = Math.cos(angle) * r;
-    const z = Math.sin(angle) * r;
-
-    // Keep paths, pond, and NPC clearings open
-    if (Math.hypot(x - POND_POS.x, z - POND_POS.z) < 6.8) continue;
-    if (Math.abs(x) < 2.8 && z > -22 && z < 10) continue;
-    if (Math.abs(z) < 2.8 && x > -5 && x < 24) continue;
-    if (Math.abs(r - ZONE1_R) < 1.8 || Math.abs(r - ZONE2_R) < 1.8) continue;
-
-    const type = r > ZONE2_R ? 'ancient' : (r > ZONE1_R ? 'birch' : 'pine');
-    createTree(x, z, type);
-  }
-
-  // Ancient Moonlit Standing Stones in Zone 3
-  const runeMat = new THREE.MeshStandardMaterial({
-    color: 0x5c6878, emissive: 0x3b6ea5, emissiveIntensity: 0.35, roughness: 0.7
-  });
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + 0.3;
-    const x = Math.cos(a) * 43;
-    const z = Math.sin(a) * 43;
-    const monolith = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.2, 0.7), runeMat);
-    monolith.position.set(x, terrainHeight(x, z) + 1.9, z);
-    monolith.rotation.y = -a;
-    monolith.castShadow = true;
-    scene.add(monolith);
-    colliders.push({ x, z, r: 0.9 });
-  }
-
-  /* ---- Shimmering Magical Zone Wards ---- */
-  function createWardRing(radius, colorHex) {
-    const geo = new THREE.CylinderGeometry(radius, radius, 2.2, 64, 1, true);
-    const mat = new THREE.MeshBasicMaterial({
-      color: colorHex, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.y = 1.1;
-    scene.add(mesh);
-    return mesh;
-  }
-
-  const wardZone2 = createWardRing(ZONE1_R, 0xf2cf7e);
-  const wardZone3 = createWardRing(ZONE2_R, 0xb896ff);
-
-  function syncWards() {
-    const u = getUnlockedZone();
-    wardZone2.visible = u < 2;
-    wardZone3.visible = u < 3;
-  }
-
-  /* ---- 3D Zelda-Style Explorer Player ---- */
-  const player = new THREE.Group();
-  const cloakMat = new THREE.MeshStandardMaterial({ color: 0x2f6b4f, roughness: 0.75 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf7dfc9, roughness: 0.7 });
-  const hatMat = new THREE.MeshStandardMaterial({ color: 0x24523d, roughness: 0.8 });
-  const packMat = new THREE.MeshStandardMaterial({ color: 0x8b6241, roughness: 0.85 });
-
-  const bodyMesh = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.35, 10), cloakMat);
-  bodyMesh.position.y = 0.75;
-  bodyMesh.castShadow = true;
-  player.add(bodyMesh);
-
-  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 12), skinMat);
-  headMesh.position.y = 1.56;
-  headMesh.castShadow = true;
-  player.add(headMesh);
-
-  const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.62, 0.08, 12), hatMat);
-  hatBrim.position.y = 1.78;
-  player.add(hatBrim);
-
-  const hatTop = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.75, 10), hatMat);
-  hatTop.position.set(0, 2.15, -0.06);
-  hatTop.rotation.x = -0.18;
-  hatTop.castShadow = true;
-  player.add(hatTop);
-
-  const satchel = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.5, 0.28), packMat);
-  satchel.position.set(0, 1.0, -0.42);
-  player.add(satchel);
-
-  // Player's Lantern (glows warmly at night!)
-  const lanternBulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.14, 8, 8),
-    new THREE.MeshBasicMaterial({ color: 0xffe9a3 })
-  );
-  lanternBulb.position.set(0.45, 1.12, 0.22);
-  player.add(lanternBulb);
-
-  const playerLight = new THREE.PointLight(0xffdf9e, 0.5, 14);
-  playerLight.position.set(0.45, 1.5, 0.22);
-  player.add(playerLight);
-
-  player.position.set(0, 0, 5);
-  scene.add(player);
-
-  /* ---- 3 Forest NPCs ---- */
-  const NPCS = [
-    { id: 'rowen', name: 'Elder Rowen', x: 2.2, z: -3.2, color: 0x7a5c3e, hat: 0x4a3826, zone: 1 },
-    { id: 'liora', name: 'Keeper Liora', x: 24.5, z: -1.5, color: 0x8f5b8c, hat: 0x5d365c, zone: 2 },
-    { id: 'sylph', name: 'Archivist Sylph', x: 0, z: -41.5, color: 0x3b6e8c, hat: 0x22445c, zone: 3 }
-  ];
-
-  const npcMeshes = NPCS.map((n) => {
-    const g = new THREE.Group();
-    const y = terrainHeight(n.x, n.z);
-    g.position.set(n.x, y, n.z);
-
-    const robe = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.5, 10), new THREE.MeshStandardMaterial({ color: n.color, roughness: 0.8 }));
-    robe.position.y = 0.78;
-    robe.castShadow = true;
-    g.add(robe);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 12), skinMat);
-    head.position.y = 1.68;
-    g.add(head);
-
-    const hood = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.75, 10), new THREE.MeshStandardMaterial({ color: n.hat, roughness: 0.8 }));
-    hood.position.y = 2.15;
-    g.add(hood);
-
-    // Floating Quest Diamond Marker
-    const marker = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.24, 0),
-      new THREE.MeshBasicMaterial({ color: 0xffe07d })
-    );
-    marker.position.y = 3.0;
-    g.add(marker);
-
-    // Warm NPC lantern light
-    const light = new THREE.PointLight(0xffe099, 0.7, 9);
-    light.position.set(0, 2.2, 0.5);
-    g.add(light);
-
-    scene.add(g);
-    colliders.push({ x: n.x, z: n.z, r: 0.8 });
-    return { ...n, group: g, marker };
-  });
-
-  /* ---- 3D Collectible Herbs & Plants ---- */
-  const activeHerbs = []; // { species, group, x, z, phase }
-
-  function buildHerbMesh(sp) {
-    const g = new THREE.Group();
-    const mainMat = new THREE.MeshStandardMaterial({
-      color: sp.color,
-      emissive: sp.color,
-      emissiveIntensity: sp.zone === 3 ? 0.45 : 0.14,
-      roughness: 0.55
-    });
-    const accMat = new THREE.MeshStandardMaterial({
-      color: sp.accent,
-      emissive: sp.accent,
-      emissiveIntensity: sp.zone === 3 ? 0.55 : 0.18,
-      roughness: 0.45
-    });
-    const stemMat = new THREE.MeshStandardMaterial({ color: 0x457d4d, roughness: 0.85 });
-
-    // Subtle glowing ring on the ground
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.38, 0.52, 20),
-      new THREE.MeshBasicMaterial({ color: sp.accent, transparent: true, opacity: 0.48, side: THREE.DoubleSide })
-    );
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.05;
-    g.add(ring);
-
-    if (sp.shape === 'fern' || sp.shape === 'clover') {
-      for (let i = 0; i < 5; i++) {
-        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.75, 5), mainMat);
-        leaf.position.y = 0.28;
-        leaf.rotation.z = 0.75;
-        leaf.rotation.y = (i / 5) * Math.PI * 2;
-        g.add(leaf);
-      }
-    } else if (sp.shape === 'mushroom') {
-      for (let i = 0; i < 3; i++) {
-        const sc = 0.7 + i * 0.2;
-        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * sc, 0.11 * sc, 0.42 * sc, 6), accMat);
-        st.position.set((i - 1) * 0.22, 0.21 * sc, (i % 2) * 0.14);
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.3 * sc, 0.24 * sc, 8), mainMat);
-        cap.position.set(st.position.x, 0.44 * sc, st.position.z);
-        g.add(st, cap);
-      }
-    } else if (sp.shape === 'spire') {
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.15, 6), stemMat);
-      stem.position.y = 0.58;
-      g.add(stem);
-      for (let i = 0; i < 6; i++) {
-        const bell = new THREE.Mesh(new THREE.SphereGeometry(0.14, 7, 7), i % 2 ? mainMat : accMat);
-        const a = i * 1.4;
-        bell.position.set(Math.cos(a) * 0.16, 0.42 + i * 0.13, Math.sin(a) * 0.16);
-        g.add(bell);
-      }
-    } else if (sp.shape === 'moss') {
-      for (let i = 0; i < 4; i++) {
-        const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), mainMat);
-        puff.scale.y = 0.55;
-        puff.position.set((i - 1.5) * 0.18, 0.14, (i % 2 ? 0.14 : -0.14));
-        g.add(puff);
-      }
-    } else {
-      // Blossoms: daisy, lotus, rose, orchid, bell, crown
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.55, 6), stemMat);
-      stem.position.y = 0.27;
-      g.add(stem);
-      for (let i = 0; i < 6; i++) {
-        const petal = new THREE.Mesh(new THREE.SphereGeometry(0.16, 7, 7), mainMat);
-        petal.scale.set(1.2, 0.45, 0.7);
-        const a = (i / 6) * Math.PI * 2;
-        petal.position.set(Math.cos(a) * 0.22, 0.56, Math.sin(a) * 0.22);
-        petal.rotation.y = -a;
-        g.add(petal);
-      }
-      const center = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), accMat);
-      center.position.y = 0.58;
-      g.add(center);
-    }
-
-    return g;
-  }
-
-  function pickSpotInZone(zone, isPond = false) {
-    if (isPond) {
-      const a = Math.random() * Math.PI * 2;
-      const dist = 1.2 + Math.random() * (POND_POS.r - 1.6);
-      return { x: POND_POS.x + Math.cos(a) * dist, z: POND_POS.z + Math.sin(a) * dist, y: 0.08 };
-    }
-    const minR = zone === 1 ? 4.5 : (zone === 2 ? ZONE1_R + 2 : ZONE2_R + 2);
-    const maxR = zone === 1 ? ZONE1_R - 2 : (zone === 2 ? ZONE2_R - 2 : WORLD_RADIUS - 3.5);
-    for (let tries = 0; tries < 25; tries++) {
-      const a = Math.random() * Math.PI * 2;
-      const r = minR + Math.random() * (maxR - minR);
-      const x = Math.cos(a) * r, z = Math.sin(a) * r;
-      if (Math.hypot(x - POND_POS.x, z - POND_POS.z) < POND_POS.r + 1.2) continue;
-      if (colliders.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 1.1)) continue;
-      return { x, z, y: terrainHeight(x, z) };
-    }
-    return { x: minR, z: 0, y: terrainHeight(minR, 0) };
-  }
-
-  function spawnHerb(speciesId) {
-    const sp = SPECIES_MAP[speciesId];
-    const spot = pickSpotInZone(sp.zone, sp.id === 'pond_lotus');
-    const group = buildHerbMesh(sp);
-    group.position.set(spot.x, spot.y, spot.z);
-    scene.add(group);
-    activeHerbs.push({ species: sp, group, x: spot.x, z: spot.z, baseY: spot.y, phase: Math.random() * 6 });
-  }
-
-  // Initial lush forest botanical population
-  SPECIES.forEach((sp) => {
-    const count = sp.rarity === 'Common' ? 5 : (sp.rarity === 'Uncommon' ? 4 : (sp.rarity === 'Rare' ? 3 : 2));
-    for (let i = 0; i < count; i++) spawnHerb(sp.id);
-  });
-
-  /* ---- Ambient Pollen / Firefly Particles ---- */
-  const PARTICLE_COUNT = 160;
-  const pGeo = new THREE.BufferGeometry();
-  const pPos = new Float32Array(PARTICLE_COUNT * 3);
-  for (let i = 0; i < PARTICLE_COUNT; i++) {
-    pPos[i * 3]     = (Math.random() - 0.5) * 96;
-    pPos[i * 3 + 1] = 0.8 + Math.random() * 6.5;
-    pPos[i * 3 + 2] = (Math.random() - 0.5) * 96;
-  }
-  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-  const pMat = new THREE.PointsMaterial({ color: 0xfff3b0, size: 0.28, transparent: true, opacity: 0.85 });
-  const particles = new THREE.Points(pGeo, pMat);
-  scene.add(particles);
-
-  /* ---- Harvest Sparkle Bursts ---- */
-  const bursts = [];
-  function spawnBurst(x, y, z, colorHex) {
-    for (let i = 0; i < 10; i++) {
-      const m = new THREE.Mesh(
-        new THREE.SphereGeometry(0.08, 6, 6),
-        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 })
-      );
-      m.position.set(x, y + 0.4, z);
-      scene.add(m);
-      bursts.push({
-        mesh: m,
-        vx: (Math.random() - 0.5) * 0.12,
-        vy: 0.08 + Math.random() * 0.1,
-        vz: (Math.random() - 0.5) * 0.12,
-        life: 1
-      });
-    }
-  }
-
-  /* ---- Apply Daylight / Moonlit to 3D Scene ---- */
-  function updateSceneTheme() {
-    if (isMoonlit) {
-      scene.background = new THREE.Color('#0c142c');
-      scene.fog = new THREE.FogExp2('#0c142c', 0.024);
-      hemiLight.color.set('#5a78c2');
-      hemiLight.groundColor.set('#141d30');
-      hemiLight.intensity = 0.55;
-      dirLight.color.set('#a8c8ff');
-      dirLight.intensity = 0.45;
-      playerLight.intensity = 1.65;
-      pondMat.color.set('#1e526e');
-      pMat.color.set('#a8f5ff');
-      pMat.size = 0.36;
-    } else {
-      scene.background = new THREE.Color('#cfe8e0');
-      scene.fog = new THREE.FogExp2('#cfe8e0', 0.015);
-      hemiLight.color.set('#e8f7ec');
-      hemiLight.groundColor.set('#5b7d5e');
-      hemiLight.intensity = 0.95;
-      dirLight.color.set('#fff4d6');
-      dirLight.intensity = 1.1;
-      playerLight.intensity = 0.25;
-      pondMat.color.set('#5ec4d4');
-      pMat.color.set('#fff7c2');
-      pMat.size = 0.24;
-    }
-  }
-
-  /* =========================================================
-     6. CONTROLS (WASD, Arrows, E/Space, B, & Bottom D-Pad)
-     ========================================================= */
-  const keys = { up: false, down: false, left: false, right: false };
-
-  function setKey(code, val) {
-    if (code === 'KeyW' || code === 'ArrowUp') keys.up = val;
-    if (code === 'KeyS' || code === 'ArrowDown') keys.down = val;
-    if (code === 'KeyA' || code === 'ArrowLeft') keys.left = val;
-    if (code === 'KeyD' || code === 'ArrowRight') keys.right = val;
-  }
-
-  window.addEventListener('keydown', (e) => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
-      e.preventDefault();
-    }
-    if (e.code === 'Escape') {
-      closeBook();
-      closeDialogue();
-      return;
-    }
-    if (e.code === 'KeyB') {
-      toggleBook();
-      return;
-    }
-    if ((e.code === 'KeyE' || e.code === 'Space') && !e.repeat) {
-      if (dialogueOpen) advanceDialogue();
-      else if (!bookOpen) triggerAction();
-      return;
-    }
-    setKey(e.code, true);
-  });
-
-  window.addEventListener('keyup', (e) => setKey(e.code, false));
-
-  // Bottom D-pad buttons (works smoothly with touch & mouse hold)
-  document.querySelectorAll('.dpad-btn').forEach((btn) => {
-    const dir = btn.dataset.dir;
-    const press = (e) => { e.preventDefault(); keys[dir] = true; btn.classList.add('active'); };
-    const release = () => { keys[dir] = false; btn.classList.remove('active'); };
-    btn.addEventListener('pointerdown', press);
-    btn.addEventListener('pointerup', release);
-    btn.addEventListener('pointerleave', release);
-    btn.addEventListener('pointercancel', release);
-  });
-
-  document.getElementById('actionBtn').addEventListener('click', () => {
-    if (dialogueOpen) advanceDialogue();
-    else triggerAction();
-  });
-
-  /* =========================================================
-     7. NPC DIALOGUE & QUEST LOGIC
-     ========================================================= */
-  const dlgBox = document.getElementById('dialogueBox');
-  const dlgSpeaker = document.getElementById('dlgSpeaker');
-  const dlgText = document.getElementById('dlgText');
-  const dlgActions = document.getElementById('dlgActions');
-  let dialogueOpen = false;
-  let currentDlgCallback = null;
-
-  function showDialogue(speaker, text, btnLabel = 'Continue', onConfirm = null) {
-    dialogueOpen = true;
-    keys.up = keys.down = keys.left = keys.right = false;
-    dlgSpeaker.textContent = speaker;
-    dlgText.textContent = text;
-    dlgActions.innerHTML = '';
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'dlg-btn';
-    btn.textContent = btnLabel;
-    btn.addEventListener('click', () => advanceDialogue());
-    dlgActions.appendChild(btn);
-
-    currentDlgCallback = onConfirm;
-    dlgBox.classList.add('open');
-    playChime(523.25, 0.22);
-  }
-
-  function advanceDialogue() {
-    const cb = currentDlgCallback;
-    closeDialogue();
-    if (cb) cb();
-  }
-
-  function closeDialogue() {
-    dialogueOpen = false;
-    currentDlgCallback = null;
-    dlgBox.classList.remove('open');
-  }
-
-  function talkToNPC(npc) {
-    if (npc.id === 'rowen') {
-      if (state.questStage === 0) {
-        showDialogue(
-          'Elder Rowen',
-          'Welcome to Whitewood’s living herbarium, traveler. Before I lift the golden ward to the Birchwood Thicket, gather 2 Wood Ferns and 2 Dewdrop Clovers here in the clearing for your Field Book.',
-          'Accept Quest',
-          () => {
-            state.questStage = 1;
-            saveState();
-            updateQuestTrackerUI();
-            showToast('Quest Started: The Meadow’s First Press');
-          }
-        );
-      } else if (state.questStage === 1) {
-        if (getCount('wood_fern') >= 2 && getCount('dew_clover') >= 2) {
-          showDialogue(
-            'Elder Rowen',
-            'Splendid specimens! Your eye for botanicals is keen. I shall dispel the golden ward—venture east into the Birchwood Thicket and seek Keeper Liora.',
-            'Dispel Ward',
-            () => {
-              state.questStage = 2;
-              saveState();
-              syncWards();
-              updateQuestTrackerUI();
-              playFanfare();
-              showToast('✦ Birchwood Thicket Unlocked! New flora awaits.');
-            }
-          );
-        } else {
-          showDialogue(
-            'Elder Rowen',
-            `Keep exploring the clearing! You have ${getCount('wood_fern')}/2 Wood Ferns and ${getCount('dew_clover')}/2 Dewdrop Clovers. Check your Field Book anytime with B.`,
-            'On my way'
-          );
-        }
-      } else {
-        showDialogue('Elder Rowen', 'The deeper forest blooms richly today. Don’t forget to toggle Moonlit mode to see the night-glowing species shimmer!', 'Thank you');
-      }
-    } else if (npc.id === 'liora') {
-      if (state.questStage <= 2) {
-        showDialogue(
-          'Keeper Liora',
-          'Ah, Rowen sent you! The Birchwood hides delicate petals. Bring me 2 Briar Roses and 2 Dusk Foxgloves, and I will unseal the violet ward to the Moonlit Hollow.',
-          'Accept Quest',
-          () => {
-            state.questStage = 3;
-            saveState();
-            updateQuestTrackerUI();
-            showToast('Quest Started: Petals of the Deep Wood');
-          }
-        );
-      } else if (state.questStage === 3) {
-        if (getCount('briar_rose') >= 2 && getCount('dusk_foxglove') >= 2) {
-          showDialogue(
-            'Keeper Liora',
-            'Exquisite! The foxgloves are still humming with dusk light. The violet ward is now lifted—step into the Moonlit Hollow and meet Archivist Sylph to the north.',
-            'Unseal Hollow',
-            () => {
-              state.questStage = 4;
-              saveState();
-              syncWards();
-              updateQuestTrackerUI();
-              playFanfare();
-              showToast('✦ Moonlit Hollow Unlocked! Legendary plants revealed.');
-            }
-          );
-        } else {
-          showDialogue(
-            'Keeper Liora',
-            `Look near the silver birches—you have ${getCount('briar_rose')}/2 Briar Roses and ${getCount('dusk_foxglove')}/2 Dusk Foxgloves.`,
-            'I will keep looking'
-          );
-        }
-      } else {
-        showDialogue('Keeper Liora', 'The Moonlit Hollow is open to you now. Watch for Starlight Moss glowing near the standing stones.', 'Farewell');
-      }
-    } else if (npc.id === 'sylph') {
-      if (state.questStage <= 4) {
-        showDialogue(
-          'Archivist Sylph',
-          'Few reach the standing stones of the Moonlit Hollow. For your final trial, press 1 Lunar Orchid and the legendary Aurelia Crown into your journal.',
-          'Accept Final Trial',
-          () => {
-            state.questStage = 5;
-            saveState();
-            updateQuestTrackerUI();
-            showToast('Final Quest Started: Crown of Whitewood');
-          }
-        );
-      } else if (state.questStage === 5) {
-        if (getCount('lunar_orchid') >= 1 && getCount('aurelia_crown') >= 1) {
-          showDialogue(
-            'Archivist Sylph',
-            'You have gathered the rarest light of Whitewood! I name you Master of the Pressed Herbarium. May your lantern guide you smoothly across every grove.',
-            'Receive Blessing',
-            () => {
-              state.questStage = 6;
-              saveState();
-              updateQuestTrackerUI();
-              playFanfare();
-              showToast('✦ Master Botanist unlocked! Movement speed increased.');
-            }
-          );
-        } else {
-          showDialogue(
-            'Archivist Sylph',
-            `Search the outer ring among the monoliths: Lunar Orchid (${Math.min(1, getCount('lunar_orchid'))}/1), Aurelia Crown (${Math.min(1, getCount('aurelia_crown'))}/1).`,
-            'Understood'
-          );
-        }
-      } else {
-        showDialogue('Archivist Sylph', `Your archive holds ${getUniqueCount()} of ${SPECIES.length} known Whitewood species. The forest is always yours to wander.`, 'Peace be with you');
-      }
-    }
-  }
-
-  /* =========================================================
-     8. HERBARIUM FIELD BOOK UI
-     ========================================================= */
-  const bookBackdrop = document.getElementById('bookBackdrop');
-  const bookGrid = document.getElementById('bookGrid');
-  const bookDetail = document.getElementById('bookDetail');
-  let bookOpen = false;
-
-  function renderBook() {
-    document.getElementById('bookCountText').textContent = `${getUniqueCount()} / ${SPECIES.length} Species Recorded`;
-    document.getElementById('bookTotalPicked').textContent = `${getTotalPicked()} Total Pressed`;
-    bookGrid.innerHTML = '';
-
-    SPECIES.forEach((sp) => {
-      const cnt = getCount(sp.id);
-      const discovered = cnt > 0;
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = `entry-card ${discovered ? '' : 'locked'} ${state.selectedEntry === sp.id ? 'selected' : ''}`;
-      card.innerHTML = `
-        <div class="entry-thumb">${getBotanicalSVG(sp, !discovered)}</div>
-        <div class="entry-name">${discovered ? sp.name : '???'}</div>
-        <div class="entry-count">${discovered ? `Pressed ×${cnt}` : `Zone ${sp.zone}`}</div>
-      `;
-      card.addEventListener('click', () => {
-        state.selectedEntry = sp.id;
-        playChime(587, 0.14, 'triangle', 0.03);
-        renderBook();
-      });
-      bookGrid.appendChild(card);
-    });
-
-    const sp = SPECIES_MAP[state.selectedEntry] || SPECIES[0];
-    const cnt = getCount(sp.id);
-    const discovered = cnt > 0;
-    bookDetail.innerHTML = `
-      <div class="detail-art">${getBotanicalSVG(sp, !discovered)}</div>
-      <h3 class="detail-title">${discovered ? sp.name : 'Undiscovered Specimen'}</h3>
-      <p class="detail-latin">${discovered ? sp.latin : 'Species unrecorded'}</p>
-      <div class="detail-tags">
-        <span class="detail-tag">${sp.zoneName}</span>
-        <span class="detail-tag">${sp.rarity}</span>
-        ${discovered ? `<span class="detail-tag">Collected ×${cnt}</span>` : ''}
-      </div>
-      <p class="detail-lore">${discovered ? sp.lore : `Explore ${sp.zoneName} to discover and press this botanical specimen into your archive.`}</p>
-    `;
-  }
-
-  function openBook() {
-    bookOpen = true;
-    keys.up = keys.down = keys.left = keys.right = false;
-    renderBook();
-    bookBackdrop.classList.add('open');
-    playChime(493.88, 0.2, 'triangle', 0.04);
-  }
-  function closeBook() {
-    bookOpen = false;
-    bookBackdrop.classList.remove('open');
-  }
-  function toggleBook() { bookOpen ? closeBook() : openBook(); }
-
-  document.getElementById('bookBtn').addEventListener('click', toggleBook);
-  document.getElementById('bookClose').addEventListener('click', closeBook);
-  bookBackdrop.addEventListener('click', (e) => { if (e.target === bookBackdrop) closeBook(); });
-  document.getElementById('resetProgressBtn').addEventListener('click', () => {
-    if (confirm('Clear your Herbarium Field Book and restart quests?')) {
-      state = defaultState();
-      saveState();
-      syncWards();
-      updateQuestTrackerUI();
-      renderBook();
-      showToast('Field journal cleared.');
-    }
-  });
-
-  /* =========================================================
-     9. TOAST & INTERACTION TRIGGER
-     ========================================================= */
-  const toastEl = document.getElementById('toast');
-  let toastTimer = null;
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
-  }
-
-  let nearestTarget = null; // { type: 'npc' | 'herb', ref }
-  const interactPrompt = document.getElementById('interactPrompt');
-  const actionLbl = document.getElementById('actionLbl');
-
-  function triggerAction() {
-    if (!nearestTarget) return;
-    if (nearestTarget.type === 'npc') {
-      talkToNPC(nearestTarget.ref);
-    } else if (nearestTarget.type === 'herb') {
-      const h = nearestTarget.ref;
-      const sp = h.species;
-      const isNew = getCount(sp.id) === 0;
-      state.collected[sp.id] = getCount(sp.id) + 1;
-      state.selectedEntry = sp.id;
-      saveState();
-      updateQuestTrackerUI();
-
-      spawnBurst(h.x, h.baseY, h.z, sp.accent);
-      scene.remove(h.group);
-      const idx = activeHerbs.indexOf(h);
-      if (idx > -1) activeHerbs.splice(idx, 1);
-
-      playChime(isNew ? 880 : 698.46, 0.4, 'sine', 0.07);
-      showToast(isNew ? `✦ New Species Recorded: ${sp.name}!` : `Gathered ${sp.name} (×${state.collected[sp.id]})`);
-
-      // Regrow elsewhere in its zone after 20 seconds
-      setTimeout(() => spawnHerb(sp.id), 20000);
-    }
-  }
-
-  /* =========================================================
-     10. MINI-MAP RENDERER
-     ========================================================= */
-  const miniCanvas = document.getElementById('minimapCanvas');
-  const mctx = miniCanvas.getContext('2d');
-
-  function drawMinimap() {
-    const S = 120, C = 60, scale = 54 / WORLD_RADIUS;
-    mctx.clearRect(0, 0, S, S);
-
-    // Background
-    mctx.fillStyle = isMoonlit ? '#0d172e' : '#dfecd8';
-    mctx.beginPath(); mctx.arc(C, C, 58, 0, Math.PI * 2); mctx.fill();
-
-    // Zone rings
-    mctx.strokeStyle = isMoonlit ? 'rgba(180,170,255,0.28)' : 'rgba(90,115,85,0.28)';
-    mctx.lineWidth = 1;
-    mctx.beginPath(); mctx.arc(C, C, ZONE2_R * scale, 0, Math.PI * 2); mctx.stroke();
-    mctx.beginPath(); mctx.arc(C, C, ZONE1_R * scale, 0, Math.PI * 2); mctx.stroke();
-
-    // Pond
-    mctx.fillStyle = '#56b6c7';
-    mctx.beginPath();
-    mctx.arc(C + POND_POS.x * scale, C + POND_POS.z * scale, POND_POS.r * scale, 0, Math.PI * 2);
-    mctx.fill();
-
-    // Herbs
-    activeHerbs.forEach((h) => {
-      mctx.fillStyle = h.species.color;
-      mctx.beginPath();
-      mctx.arc(C + h.x * scale, C + h.z * scale, 1.8, 0, Math.PI * 2);
-      mctx.fill();
-    });
-
-    // NPCs
-    npcMeshes.forEach((n) => {
-      mctx.fillStyle = '#ffe07d';
-      mctx.beginPath();
-      mctx.arc(C + n.x * scale, C + n.z * scale, 3.2, 0, Math.PI * 2);
-      mctx.fill();
-    });
-
-    // Player dot
-    mctx.fillStyle = isMoonlit ? '#82f5e8' : '#214d36';
-    mctx.beginPath();
-    mctx.arc(C + player.position.x * scale, C + player.position.z * scale, 4, 0, Math.PI * 2);
-    mctx.fill();
-    mctx.strokeStyle = '#fff';
-    mctx.lineWidth = 1.5;
-    mctx.stroke();
-  }
-
-  /* =========================================================
-     11. MAIN GAME LOOP
-     ========================================================= */
-  const zoneTierEl = document.getElementById('zoneTier');
-  const zoneNameEl = document.getElementById('zoneName');
-  let wardWarnCooldown = 0;
-  let t = 0;
-
-  const camOffset = new THREE.Vector3(0, 14.5, 14.5);
-  const camTarget = new THREE.Vector3();
-
-  function animate() {
-    requestAnimationFrame(animate);
-    t += 0.016;
-    if (wardWarnCooldown > 0) wardWarnCooldown -= 0.016;
-
-    // 1. Player Movement
-    if (!dialogueOpen && !bookOpen) {
-      let dx = 0, dz = 0;
-      if (keys.up) dz -= 1;
-      if (keys.down) dz += 1;
-      if (keys.left) dx -= 1;
-      if (keys.right) dx += 1;
-
-      if (dx !== 0 || dz !== 0) {
-        const len = Math.hypot(dx, dz);
-        dx /= len; dz /= len;
-        const speed = state.questStage >= 6 ? 0.23 : 0.175;
-        let nx = player.position.x + dx * speed;
-        let nz = player.position.z + dz * speed;
-
-        // World & Ward boundaries
-        const unlocked = getUnlockedZone();
-        const maxR = unlocked === 1 ? ZONE1_R - 0.8 : (unlocked === 2 ? ZONE2_R - 0.8 : WORLD_RADIUS - 2);
-        const nr = Math.hypot(nx, nz);
-        if (nr > maxR) {
-          nx = (nx / nr) * maxR;
-          nz = (nz / nr) * maxR;
-          if (unlocked < 3 && wardWarnCooldown <= 0) {
-            showToast(unlocked === 1
-              ? 'The Golden Ward blocks your way. Complete Elder Rowen’s quest!'
-              : 'The Violet Ward blocks your way. Complete Keeper Liora’s quest!');
-            wardWarnCooldown = 2.6;
-          }
-        }
-
-        // Tree / Stone / NPC Collisions
-        for (const c of colliders) {
-          const cdx = nx - c.x, cdz = nz - c.z;
-          const dist = Math.hypot(cdx, cdz);
-          const minD = c.r + 0.55;
-          if (dist < minD && dist > 0.001) {
-            nx = c.x + (cdx / dist) * minD;
-            nz = c.z + (cdz / dist) * minD;
-          }
-        }
-
-        player.position.x = nx;
-        player.position.z = nz;
-        const targetRot = Math.atan2(dx, dz);
-        let diff = targetRot - player.rotation.y;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        player.rotation.y += diff * 0.2;
-
-        // Walking bob
-        player.position.y = terrainHeight(nx, nz) + Math.abs(Math.sin(t * 11)) * 0.14;
-      } else {
-        player.position.y = terrainHeight(player.position.x, player.position.z);
-      }
-    }
-
-    // 2. Smooth 3rd-Person Camera Follow
-    camTarget.set(player.position.x, player.position.y + 1.2, player.position.z);
-    camera.position.lerp(camTarget.clone().add(camOffset), 0.1);
-    camera.lookAt(camTarget);
-
-    // 3. Update Zone HUD
-    const pr = Math.hypot(player.position.x, player.position.z);
-    if (pr < ZONE1_R) {
-      zoneTierEl.textContent = 'Zone I';
-      zoneNameEl.textContent = 'Sunlit Clearing';
-    } else if (pr < ZONE2_R) {
-      zoneTierEl.textContent = 'Zone II';
-      zoneNameEl.textContent = 'Birchwood Thicket';
-    } else {
-      zoneTierEl.textContent = 'Zone III';
-      zoneNameEl.textContent = 'Moonlit Hollow';
-    }
-
-    // 4. Proximity Check (NPCs & Herbs)
-    nearestTarget = null;
-    let bestDist = 3.2;
-
-    for (const n of npcMeshes) {
-      n.marker.rotation.y = t * 2;
-      n.marker.position.y = 3.0 + Math.sin(t * 3) * 0.18;
-      const d = Math.hypot(player.position.x - n.x, player.position.z - n.z);
-      if (d < bestDist) {
-        bestDist = d;
-        nearestTarget = { type: 'npc', ref: n };
-      }
-    }
-
-    for (const h of activeHerbs) {
-      h.group.rotation.y = Math.sin(t * 1.4 + h.phase) * 0.18;
-      h.group.position.y = h.baseY + Math.sin(t * 2.2 + h.phase) * 0.04;
-      const d = Math.hypot(player.position.x - h.x, player.position.z - h.z);
-      if (d < 2.6 && d < bestDist) {
-        bestDist = d;
-        nearestTarget = { type: 'herb', ref: h };
-      }
-    }
-
-    if (nearestTarget && !dialogueOpen && !bookOpen) {
-      interactPrompt.innerHTML = nearestTarget.type === 'npc'
-        ? `<kbd>E</kbd> Talk to ${nearestTarget.ref.name}`
-        : `<kbd>E</kbd> Gather ${nearestTarget.ref.species.name}`;
-      interactPrompt.classList.add('show');
-      actionLbl.textContent = nearestTarget.type === 'npc' ? 'Talk' : 'Pick';
-    } else {
-      interactPrompt.classList.remove('show');
-      actionLbl.textContent = 'Act';
-    }
-
-    // 5. Animate Particles & Harvest Bursts
-    const pArr = pGeo.attributes.position.array;
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      pArr[i * 3 + 1] += Math.sin(t + i) * 0.008;
-    }
-    pGeo.attributes.position.needsUpdate = true;
-
-    for (let i = bursts.length - 1; i >= 0; i--) {
-      const b = bursts[i];
-      b.mesh.position.x += b.vx;
-      b.mesh.position.y += b.vy;
-      b.mesh.position.z += b.vz;
-      b.vy -= 0.004;
-      b.life -= 0.025;
-      b.mesh.material.opacity = Math.max(0, b.life);
-      if (b.life <= 0) {
-        scene.remove(b.mesh);
-        bursts.splice(i, 1);
-      }
-    }
-
-    drawMinimap();
-    renderer.render(scene, camera);
-  }
-
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  // Boot
-  applyThemeUI();
-  syncWards();
-  updateQuestTrackerUI();
-  animate();
-})();
-</script>
-</body>
-</html>
+  const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 320);
+
+  // Gradient Sky Dome Shader
+  const skyUniforms = {
+    topColor: { value: new THREE.Color('#8
