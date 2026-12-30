@@ -690,7 +690,7 @@ a {
 .specimen {
   position: absolute;
   width: 170px;
- 
+}
 /* =========================================
    Clickable map
    ========================================= */
@@ -732,3 +732,4 @@ a {
   .spellbook::before { display: none; }
 }
  
+
