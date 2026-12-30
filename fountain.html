@@ -7,303 +7,327 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
-    .pond-page {
-      padding: 36px 0 110px;
-      min-height: calc(100vh - 76px);
+    html, body {
+      height: 100%;
+      overflow: hidden;
     }
 
-    /* Circular Pond Stage */
-    .pond-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-top: 8px;
-    }
-
-    .pond-rim {
-      position: relative;
-      width: min(88vw, 560px);
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      padding: 12px;
-      background: linear-gradient(145deg, #d9cbb0, #b8a382 55%, #8f7a5b);
-      box-shadow:
-        0 28px 65px rgba(18, 36, 38, 0.22),
-        inset 0 2px 6px rgba(255, 255, 255, 0.55);
-      transition: box-shadow 0.5s ease;
-    }
-
-    [data-theme="moonlit"] .pond-rim {
-      background: linear-gradient(145deg, #3a4f4a, #243835 55%, #122220);
-      box-shadow:
-        0 28px 75px rgba(0, 0, 0, 0.55),
-        0 0 40px rgba(232, 207, 160, 0.08);
-    }
-
-    .pond-basin {
+    /* Full-bleed Interactive Pond Stage */
+    .pond-viewport {
       position: relative;
       width: 100%;
-      height: 100%;
-      border-radius: 50%;
+      height: calc(100vh - 76px);
       overflow: hidden;
-      cursor: pointer;
-      background: radial-gradient(circle at 38% 32%, #4a939e 0%, #245c67 55%, #10323a 100%);
-      box-shadow: inset 0 16px 40px rgba(5, 20, 24, 0.55);
-    }
-
-    [data-theme="moonlit"] .pond-basin {
-      background: radial-gradient(circle at 38% 32%, #1d4a52 0%, #0d2a30 58%, #051418 100%);
+      background: #0d2230;
+      user-select: none;
     }
 
     #pondCanvas {
-      display: block;
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
+      display: block;
+      cursor: pointer;
     }
 
-    .pond-hint {
+    /* Subtle floating Back link */
+    .pond-back {
       position: absolute;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 4px 14px;
+      top: 20px;
+      left: 24px;
+      z-index: 6;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(16, 42, 46, 0.45);
-      backdrop-filter: blur(6px);
-      color: rgba(246, 236, 214, 0.9);
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 0.95rem;
-      pointer-events: none;
-      white-space: nowrap;
-      transition: opacity 0.6s ease;
+      background: rgba(12, 26, 36, 0.42);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(244, 236, 220, 0.22);
+      color: #f4ecdc;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .pond-back:hover {
+      background: rgba(12, 26, 36, 0.72);
+      border-color: rgba(232, 207, 160, 0.6);
     }
 
-    /* Title & Description BELOW the pond */
-    .pond-header {
+    /* Center "Make a Wish" Glass Overlay */
+    .center-wish {
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      width: min(90vw, 440px);
+      padding: 26px 28px 22px;
+      border-radius: 22px;
+      background: rgba(13, 28, 38, 0.34);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(246, 236, 214, 0.24);
+      box-shadow: 0 24px 60px rgba(4, 12, 20, 0.38);
+      color: #f7f1e3;
       text-align: center;
-      max-width: 560px;
-      margin: 34px auto 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    .pond-header .section-title {
-      margin: 8px 0 10px;
+    .center-wish.minimized {
+      width: auto;
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .center-wish.minimized .wish-form-body {
+      display: none;
+    }
+    .center-wish.minimized .wish-head {
+      margin-bottom: 0;
+    }
+    .center-wish.minimized h1 {
+      font-size: 1.35rem;
     }
 
-    .pond-header .section-subtitle {
-      margin-bottom: 22px;
-    }
-
-    .pond-actions {
+    .wish-head {
       display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
     }
 
-    /* Wish Composer & Archive */
-    .wish-section {
-      max-width: 680px;
-      margin: 52px auto 0;
-    }
-
-    .wish-composer {
-      background: var(--bg-book-page);
-      border: 1px solid var(--border-book);
-      border-radius: 18px;
-      padding: 28px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.06);
-      margin-bottom: 36px;
-    }
-
-    .wish-composer h2 {
+    .center-wish h1 {
       font-family: var(--font-serif);
-      font-size: 1.7rem;
+      font-size: clamp(2rem, 4vw, 2.7rem);
       font-weight: 400;
-      margin-bottom: 4px;
+      line-height: 1.05;
+      color: #fff8ea;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+      margin: 0 auto;
     }
 
-    .wish-composer .sub {
-      font-size: 0.84rem;
-      color: var(--ink-muted);
-      margin-bottom: 16px;
+    .min-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(246, 236, 214, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f7f1e3;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .min-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .center-wish.minimized .min-btn {
+      display: none;
     }
 
     .wish-textarea {
       width: 100%;
-      min-height: 120px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border-book);
-      background: var(--bg-ivory);
-      color: var(--ink-primary);
+      min-height: 92px;
+      max-height: 220px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(246, 236, 214, 0.26);
+      background: rgba(8, 20, 28, 0.36);
+      color: #fffaf0;
       font-family: var(--font-sans);
-      font-size: 0.94rem;
-      line-height: 1.6;
+      font-size: 0.9rem;
+      line-height: 1.55;
       resize: vertical;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-
+    .wish-textarea::placeholder,
+    .wish-input::placeholder {
+      color: rgba(246, 236, 214, 0.58);
+    }
     .wish-textarea:focus,
     .wish-input:focus {
       outline: none;
-      border-color: var(--accent-gold);
+      border-color: rgba(242, 213, 155, 0.78);
+      background: rgba(8, 20, 28, 0.52);
     }
 
     .wish-controls {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .privacy-toggle {
       display: inline-flex;
-      border: 1px solid var(--border-book);
       border-radius: 999px;
+      border: 1px solid rgba(246, 236, 214, 0.28);
       overflow: hidden;
-      background: var(--bg-ivory);
+      background: rgba(8, 20, 28, 0.35);
     }
-
     .privacy-toggle button {
-      padding: 7px 16px;
-      font-size: 0.8rem;
+      padding: 6px 14px;
+      font-size: 0.76rem;
       font-weight: 500;
-      color: var(--ink-secondary);
+      color: rgba(246, 236, 214, 0.78);
       border: none;
       background: transparent;
       cursor: pointer;
       transition: background 0.2s, color 0.2s;
     }
-
     .privacy-toggle button.active {
-      background: var(--btn-bg);
-      color: var(--btn-text);
+      background: #f2dfb8;
+      color: #16262e;
+    }
+
+    .release-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(242, 223, 184, 0.55);
+      background: rgba(242, 223, 184, 0.92);
+      color: #16262e;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .release-btn:hover {
+      transform: translateY(-1px);
+      background: #fff3d6;
     }
 
     .password-row {
-      width: 100%;
-      margin-top: 12px;
+      margin-top: 10px;
       display: none;
     }
-
     .password-row.show {
       display: block;
     }
 
     .wish-input {
       width: 100%;
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 10px;
-      border: 1px solid var(--border-book);
-      background: var(--bg-ivory);
-      color: var(--ink-primary);
+      border: 1px solid rgba(246, 236, 214, 0.26);
+      background: rgba(8, 20, 28, 0.42);
+      color: #fffaf0;
       font-family: var(--font-sans);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
     }
 
     .wish-feedback {
-      margin-top: 10px;
-      font-size: 0.82rem;
-      color: var(--accent-gold);
-      min-height: 1.2em;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: #f2dfb8;
+      min-height: 1.1em;
     }
 
-    /* Floating Wishes List */
-    .wish-list-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-subtle);
+    /* Bottom Title & Description */
+    .pond-footer {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      text-align: center;
+      width: min(92vw, 600px);
+      pointer-events: none;
+      color: #f7f1e3;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
     }
-
-    .wish-list-head h3 {
+    .pond-footer h2 {
       font-family: var(--font-serif);
-      font-size: 1.5rem;
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
       font-weight: 400;
+      letter-spacing: 0.02em;
+      margin-bottom: 2px;
     }
-
-    .wish-list-head span {
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-    }
-
-    .wish-cards {
-      display: grid;
-      gap: 14px;
-    }
-
-    .wish-card {
-      background: var(--bg-book-page);
-      border: 1px solid var(--border-book);
-      border-radius: 14px;
-      padding: 18px 20px;
-      transition: border-color 0.2s;
-    }
-
-    .wish-card:hover {
-      border-color: var(--accent-gold);
-    }
-
-    .wish-card-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.74rem;
-      color: var(--ink-muted);
-      margin-bottom: 8px;
-    }
-
-    .wish-badge {
-      padding: 2px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border-book);
-      font-size: 0.7rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .wish-body {
-      font-size: 0.92rem;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .wish-locked {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .wish-locked input {
-      flex: 1;
-      min-width: 160px;
-    }
-
-    .btn-small {
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border-book);
-      background: var(--btn-bg);
-      color: var(--btn-text);
+    .pond-footer p {
       font-size: 0.8rem;
+      color: rgba(247, 241, 227, 0.82);
+    }
+
+    /* Modal to Read a Clicked Floating Light */
+    .light-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      place-items: center;
+      background: rgba(6, 14, 22, 0.55);
+      backdrop-filter: blur(6px);
+      padding: 20px;
+    }
+    .light-modal-backdrop.open {
+      display: grid;
+    }
+    .light-modal {
+      position: relative;
+      width: min(92vw, 460px);
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 26px 28px;
+      border-radius: 20px;
+      background: rgba(16, 32, 42, 0.92);
+      border: 1px solid rgba(242, 223, 184, 0.35);
+      color: #f7f1e3;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .modal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: rgba(247, 241, 227, 0.68);
+      margin-bottom: 14px;
+      padding-right: 28px;
+    }
+    .modal-badge {
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(242, 223, 184, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.68rem;
+      color: #f2dfb8;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(246, 236, 214, 0.25);
+      background: transparent;
+      color: #f7f1e3;
+      font-size: 1.1rem;
       cursor: pointer;
     }
-
-    .wish-empty {
-      text-align: center;
-      padding: 36px 20px;
-      color: var(--ink-muted);
+    .modal-wish-text {
       font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 1.15rem;
+      font-size: 1.32rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #fffaf0;
+    }
+    .modal-unlock {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-err {
+      font-size: 0.78rem;
+      color: #f29d8f;
+      min-height: 1em;
     }
   </style>
 </head>
@@ -322,74 +346,68 @@
     </div>
   </nav>
 
-  <main class="pond-page">
-    <div class="container">
-      <a href="index.html#map" class="back-link">← Back to the Clearing</a>
+  <main class="pond-viewport" id="pondStage">
+    <canvas id="pondCanvas"></canvas>
 
-      <!-- 1. Large Circular Interactive Pond -->
-      <section class="pond-stage">
-        <div class="pond-rim">
-          <div class="pond-basin" id="pondBasin">
-            <canvas id="pondCanvas"></canvas>
-            <div class="pond-hint" id="pondHint">Tap the water to send ripples</div>
+    <a href="index.html#map" class="pond-back">← Clearing</a>
+
+    <!-- Center Wish Input -->
+    <section class="center-wish" id="centerWish">
+      <button type="button" class="min-btn" id="minBtn" title="Hide to view pond" aria-label="Minimize">−</button>
+      <div class="wish-head">
+        <h1>Make a Wish</h1>
+      </div>
+
+      <form class="wish-form-body" id="wishForm">
+        <textarea
+          id="wishText"
+          class="wish-textarea"
+          placeholder="Write your wish and release it as a floating light..."
+          required
+        ></textarea>
+
+        <div class="wish-controls">
+          <div class="privacy-toggle" role="group" aria-label="Wish visibility">
+            <button type="button" id="btnPublic" class="active">Public</button>
+            <button type="button" id="btnPrivate">Private</button>
           </div>
+          <button type="submit" class="release-btn">Release Light</button>
         </div>
 
-        <!-- 2. Name & Description at the Bottom -->
-        <div class="pond-header">
-          <p class="eyebrow">Realm I</p>
-          <h1 class="section-title">The Whispering Pond</h1>
-          <p class="section-subtitle">
-            Disturb the still water to watch the koi and lily pads drift, or release a wish onto the surface. Every wish lingers for three days before dissolving back into the pond.
-          </p>
+        <div class="password-row" id="passwordRow">
+          <input
+            type="password"
+            id="wishPassword"
+            class="wish-input"
+            placeholder="Set a password for this private wish..."
+          >
         </div>
-      </section>
 
-      <!-- 3. Wish Composer & Active Wishes -->
-      <section class="wish-section">
-        <form class="wish-composer" id="wishForm">
-          <h2>Cast a Wish</h2>
-          <p class="sub">Write as much as your heart holds. Wishes fade naturally after 3 days.</p>
+        <p class="wish-feedback" id="wishFeedback" aria-live="polite"></p>
+      </form>
+    </section>
 
-          <textarea
-            id="wishText"
-            class="wish-textarea"
-            placeholder="Write your wish here..."
-            required
-          ></textarea>
-
-          <div class="wish-controls">
-            <div class="privacy-toggle" role="group" aria-label="Wish visibility">
-              <button type="button" id="btnPublic" class="active">Public</button>
-              <button type="button" id="btnPrivate">Private</button>
-            </div>
-
-            <button type="submit" class="btn-primary">Release into the Pond</button>
-          </div>
-
-          <div class="password-row" id="passwordRow">
-            <input
-              type="password"
-              id="wishPassword"
-              class="wish-input"
-              placeholder="Set a password to lock this private wish..."
-            >
-          </div>
-
-          <p class="wish-feedback" id="wishFeedback" aria-live="polite"></p>
-        </form>
-
-        <div class="wish-list-head">
-          <h3>Drifting Wishes</h3>
-          <span id="wishCount">0 active</span>
-        </div>
-        <div class="wish-cards" id="wishCards"></div>
-      </section>
-    </div>
+    <!-- Bottom Title & Description -->
+    <footer class="pond-footer">
+      <h2>The Whispering Pond</h2>
+      <p>Tap the water to send ripples, or click any glowing light to read a wish. Wishes fade after 3 days.</p>
+    </footer>
   </main>
 
+  <!-- Floating Light Reader Modal -->
+  <div class="light-modal-backdrop" id="lightModalBackdrop">
+    <div class="light-modal" role="dialog" aria-modal="true" aria-label="Floating wish">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <div class="modal-meta">
+        <span class="modal-badge" id="modalBadge">Public</span>
+        <span id="modalExpiry"></span>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
 <script>
-/* ---- Theme Sync (matches index.html & other pages) ---- */
+/* ---- Theme Sync ---- */
 let night = localStorage.getItem('whitewood-theme') === 'moonlit';
 const themeBtn = document.getElementById('themeToggle');
 function applyTheme() {
@@ -419,13 +437,9 @@ async function hashPassword(str) {
 function loadWishes() {
   const now = Date.now();
   let list = [];
-  try {
-    list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-  } catch { list = []; }
+  try { list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { list = []; }
   const fresh = list.filter((w) => w.expiresAt > now);
-  if (fresh.length !== list.length) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-  }
+  if (fresh.length !== list.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
   return fresh;
 }
 
@@ -443,7 +457,19 @@ function timeLeft(expiresAt) {
   return remHrs > 0 ? `Fades in ${remHrs}h ${mins}m` : `Fades in ${mins}m`;
 }
 
-/* ---- Form & Visibility Toggle ---- */
+/* ---- Center Wish Form Controls ---- */
+const centerWish = document.getElementById('centerWish');
+const minBtn = document.getElementById('minBtn');
+minBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  centerWish.classList.add('minimized');
+});
+centerWish.addEventListener('click', () => {
+  if (centerWish.classList.contains('minimized')) {
+    centerWish.classList.remove('minimized');
+  }
+});
+
 let isPrivate = false;
 const btnPublic = document.getElementById('btnPublic');
 const btnPrivate = document.getElementById('btnPrivate');
@@ -451,8 +477,6 @@ const passwordRow = document.getElementById('passwordRow');
 const wishPassword = document.getElementById('wishPassword');
 const wishText = document.getElementById('wishText');
 const wishFeedback = document.getElementById('wishFeedback');
-const wishCards = document.getElementById('wishCards');
-const wishCount = document.getElementById('wishCount');
 
 function setVisibility(priv) {
   isPrivate = priv;
@@ -464,6 +488,165 @@ function setVisibility(priv) {
 btnPublic.addEventListener('click', () => setVisibility(false));
 btnPrivate.addEventListener('click', () => setVisibility(true));
 
+/* ---- Floating Light Modal ---- */
+const modalBackdrop = document.getElementById('lightModalBackdrop');
+const modalBadge = document.getElementById('modalBadge');
+const modalExpiry = document.getElementById('modalExpiry');
+const modalBody = document.getElementById('modalBody');
+
+function openWishModal(wish) {
+  modalBadge.textContent = wish.isPrivate ? '🔒 Private Light' : '✨ Public Light';
+  modalExpiry.textContent = timeLeft(wish.expiresAt);
+  modalBody.innerHTML = '';
+
+  if (!wish.isPrivate || unlockedIds.has(wish.id)) {
+    const p = document.createElement('p');
+    p.className = 'modal-wish-text';
+    p.textContent = wish.text;
+    modalBody.appendChild(p);
+  } else {
+    const wrap = document.createElement('div');
+    wrap.className = 'modal-unlock';
+    const input = document.createElement('input');
+    input.type = 'password';
+    input.className = 'wish-input';
+    input.placeholder = 'Enter password to illuminate this wish...';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'release-btn';
+    btn.textContent = 'Unlock Wish';
+
+    const err = document.createElement('p');
+    err.className = 'modal-err';
+
+    btn.addEventListener('click', async () => {
+      const entered = await hashPassword(input.value.trim());
+      if (entered === wish.passHash) {
+        unlockedIds.add(wish.id);
+        openWishModal(wish);
+      } else {
+        err.textContent = 'Incorrect password.';
+      }
+    });
+
+    wrap.append(input, btn, err);
+    modalBody.appendChild(wrap);
+  }
+
+  modalBackdrop.classList.add('open');
+}
+
+document.getElementById('modalClose').addEventListener('click', () => modalBackdrop.classList.remove('open'));
+modalBackdrop.addEventListener('click', (e) => {
+  if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
+});
+
+/* =========================================================
+   Full-Viewport Interactive Pond Canvas
+   ========================================================= */
+const canvas = document.getElementById('pondCanvas');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+const ripples = [];
+let wishLights = [];
+let lilyPads = [];
+let flowerClusters = [];
+
+const koiPalettes = [
+  { body: '#e94f37', spot: '#fff8f0', fin: '#ffd5c2' },
+  { body: '#fff8f0', spot: '#d9381e', fin: '#f2e4d8' },
+  { body: '#f5a623', spot: '#fff4d6', fin: '#ffe0a3' },
+  { body: '#e0533c', spot: '#1e242b', fin: '#ffc4b0' },
+  { body: '#fefaf4', spot: '#ef7b32', fin: '#f7e5d0' }
+];
+
+const kois = Array.from({ length: 11 }, (_, i) => ({
+  x: 0, y: 0,
+  angle: (i / 11) * Math.PI * 2,
+  speed: 0.65 + (i % 4) * 0.16,
+  baseSpeed: 0.65 + (i % 4) * 0.16,
+  size: 11 + (i % 3) * 2.5,
+  turn: 0,
+  phase: i * 1.3,
+  palette: koiPalettes[i % koiPalettes.length]
+}));
+
+function buildPondDecor() {
+  // Position koi across the pond on first load
+  kois.forEach((k, i) => {
+    if (!k.x && !k.y) {
+      k.x = W * (0.15 + ((i * 37) % 70) / 100);
+      k.y = H * (0.15 + ((i * 53) % 70) / 100);
+    }
+  });
+
+  // Interactive lily pads framing the pond
+  const padSpecs = [
+    [0.09, 0.22, 46, 0.5, '#f4c6d7'],
+    [0.15, 0.16, 32, 2.2, null],
+    [0.07, 0.78, 52, 4.9, '#e7c6f4'],
+    [0.16, 0.85, 36, 1.4, null],
+    [0.88, 0.18, 48, 3.5, '#fff0d4'],
+    [0.93, 0.28, 30, 0.9, null],
+    [0.89, 0.80, 50, 2.7, '#d8c4f2'],
+    [0.81, 0.87, 34, 5.1, '#f7c5d3'],
+    [0.28, 0.11, 28, 3.1, null],
+    [0.72, 0.12, 30, 1.8, null]
+  ];
+  lilyPads = padSpecs.map(([px, py, r, notch, flower]) => ({
+    x: px * W, y: py * H, r, notch, flower, vx: 0, vy: 0
+  }));
+
+  // Painterly hydrangea/blossom clusters in the corners (like the reference)
+  flowerClusters = [
+    { x: W * 0.26, y: H * 0.04, r: 95, colors: ['#8b7ec8', '#c8a6e2', '#e8d7f5'] },
+    { x: W * 0.14, y: H * 0.96, r: 105, colors: ['#6c7fc2', '#b999dc', '#f0cbe0'] },
+    { x: W * 0.86, y: H * 0.94, r: 110, colors: ['#7d5bb8', '#b88fe0', '#e8c4ea'] },
+    { x: W * 0.96, y: H * 0.12, r: 80, colors: ['#a882c8', '#e8c2d8', '#f5e1ee'] }
+  ];
+}
+
+function syncWishLights() {
+  const wishes = loadWishes();
+  const existing = new Map(wishLights.map((l) => [l.wish.id, l]));
+
+  wishLights = wishes.map((w) => {
+    if (existing.has(w.id)) {
+      const old = existing.get(w.id);
+      old.wish = w;
+      return old;
+    }
+    // Place new lights around the pond (avoiding the very center behind the form)
+    const angle = Math.random() * Math.PI * 2;
+    const rx = Math.min(W * 0.36, 380) * (0.55 + Math.random() * 0.45);
+    const ry = Math.min(H * 0.36, 260) * (0.55 + Math.random() * 0.45);
+    return {
+      wish: w,
+      x: Math.max(50, Math.min(W - 50, W / 2 + Math.cos(angle) * rx)),
+      y: Math.max(50, Math.min(H - 90, H / 2 + Math.sin(angle) * ry)),
+      vx: (Math.random() - 0.5) * 0.18,
+      vy: (Math.random() - 0.5) * 0.18,
+      phase: Math.random() * Math.PI * 2
+    };
+  });
+}
+
+function resize() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  W = rect.width;
+  H = rect.height;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  buildPondDecor();
+  syncWishLights();
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ---- Submit Wish -> Spawn Floating Mini Light ---- */
 document.getElementById('wishForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = wishText.value.trim();
@@ -494,131 +677,309 @@ document.getElementById('wishForm').addEventListener('submit', async (e) => {
 
   wishText.value = '';
   wishPassword.value = '';
-  wishFeedback.textContent = isPrivate
-    ? 'Your private wish has been sealed and released onto the pond.'
-    : 'Your wish is now drifting on the pond.';
+  wishFeedback.textContent = 'Your light is now floating on the pond.';
+  setTimeout(() => { wishFeedback.textContent = ''; }, 3500);
 
-  dropWishLantern();
-  renderWishes();
+  syncWishLights();
+  const newest = wishLights.find((l) => l.wish.id === newWish.id);
+  if (newest) createRipple(newest.x, newest.y, 120, 1.1);
 });
 
-function renderWishes() {
-  const wishes = loadWishes();
-  wishCount.textContent = `${wishes.length} ${wishes.length === 1 ? 'wish' : 'wishes'} active`;
-  wishCards.innerHTML = '';
+/* ---- Pond Interaction: Click Light vs. Click Water ---- */
+function createRipple(x, y, maxR = 110, strength = 1) {
+  ripples.push({ x, y, r: 4, maxR, alpha: 0.65 * strength });
+  ripples.push({ x, y, r: 1, maxR: maxR * 0.72, alpha: 0.4 * strength });
 
-  if (wishes.length === 0) {
-    wishCards.innerHTML = '<p class="wish-empty">The pond is quiet. Be the first to leave a wish.</p>';
-    return;
-  }
-
-  wishes.forEach((w) => {
-    const card = document.createElement('article');
-    card.className = 'wish-card';
-
-    const meta = document.createElement('div');
-    meta.className = 'wish-card-meta';
-    meta.innerHTML = `
-      <span class="wish-badge">${w.isPrivate ? '🔒 Private' : '✨ Public'}</span>
-      <span>${timeLeft(w.expiresAt)}</span>
-    `;
-    card.appendChild(meta);
-
-    if (!w.isPrivate || unlockedIds.has(w.id)) {
-      const body = document.createElement('p');
-      body.className = 'wish-body';
-      body.textContent = w.text;
-      card.appendChild(body);
-    } else {
-      const lockWrap = document.createElement('div');
-      lockWrap.className = 'wish-locked';
-
-      const input = document.createElement('input');
-      input.type = 'password';
-      input.className = 'wish-input';
-      input.placeholder = 'Enter password to read this wish...';
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn-small';
-      btn.textContent = 'Unlock';
-
-      const err = document.createElement('span');
-      err.style.fontSize = '0.78rem';
-      err.style.color = '#c46a5a';
-
-      btn.addEventListener('click', async () => {
-        const entered = await hashPassword(input.value.trim());
-        if (entered === w.passHash) {
-          unlockedIds.add(w.id);
-          renderWishes();
-        } else {
-          err.textContent = 'Incorrect password.';
-        }
-      });
-
-      lockWrap.append(input, btn, err);
-      card.appendChild(lockWrap);
+  lilyPads.forEach((p) => {
+    const dx = p.x - x, dy = p.y - y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 1 && dist < 170) {
+      const push = (1 - dist / 170) * 1.8 * strength;
+      p.vx += (dx / dist) * push;
+      p.vy += (dy / dist) * push;
     }
+  });
 
-    wishCards.appendChild(card);
+  kois.forEach((k) => {
+    const dx = k.x - x, dy = k.y - y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 150) {
+      k.angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.5;
+      k.speed = k.baseSpeed * 2.3;
+    }
   });
 }
 
-renderWishes();
-setInterval(renderWishes, 60000);
+canvas.addEventListener('pointerdown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
 
-/* =========================================================
-   Interactive Circular Koi, Duck & Lily Pad Pond Canvas
-   ========================================================= */
-const canvas = document.getElementById('pondCanvas');
-const ctx = canvas.getContext('2d');
-const pondHint = document.getElementById('pondHint');
-const SIZE = 640;
-const CX = SIZE / 2, CY = SIZE / 2, R = SIZE / 2;
-canvas.width = SIZE;
-canvas.height = SIZE;
+  // Check if user clicked a floating wish light
+  const hit = wishLights.find((l) => Math.hypot(l.x - x, l.y - y) < 22);
+  if (hit) {
+    createRipple(hit.x, hit.y, 75, 0.8);
+    openWishModal(hit.wish);
+    return;
+  }
 
-const ripples = [];
-const lanterns = [];
-
-/* ---- Koi Fish ---- */
-const koiPalettes = [
-  { body: '#f26b3a', spot: '#fff7ed', fin: '#ffd2b8' },
-  { body: '#fff7ed', spot: '#d94826', fin: '#f5e1d3' },
-  { body: '#f4b942', spot: '#fff3d1', fin: '#ffe6a3' },
-  { body: '#e85d3f', spot: '#222629', fin: '#ffcab8' },
-  { body: '#fdf6ec', spot: '#e67e22', fin: '#f7e5d0' }
-];
-
-const kois = Array.from({ length: 6 }, (_, i) => {
-  const angle = (i / 6) * Math.PI * 2;
-  const dist = 85 + (i % 3) * 55;
-  return {
-    x: CX + Math.cos(angle) * dist,
-    y: CY + Math.sin(angle) * dist,
-    angle: angle + Math.PI / 2,
-    speed: 0.75 + Math.random() * 0.45,
-    baseSpeed: 0.75 + Math.random() * 0.45,
-    size: 11 + (i % 3) * 2.2,
-    turn: 0,
-    phase: i * 1.5,
-    palette: koiPalettes[i % koiPalettes.length]
-  };
+  createRipple(x, y, 120, 1);
 });
 
-/* ---- Ducks ---- */
-const ducks = [
-  { x: CX - 75, y: CY - 55, angle: 0.4, speed: 0.42, phase: 0, wakeTimer: 0 },
-  { x: CX + 90, y: CY + 45, angle: 3.5, speed: 0.36, phase: 2.2, wakeTimer: 0 }
-];
+/* ---- Drawing Helpers ---- */
+function drawWaterBackdrop(t) {
+  // Deep indigo/slate pond base
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.48, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+  if (night) {
+    bg.addColorStop(0, '#1e3c4c');
+    bg.addColorStop(0.45, '#122638');
+    bg.addColorStop(1, '#08131f');
+  } else {
+    bg.addColorStop(0, '#4f7a8f');
+    bg.addColorStop(0.42, '#2a4a63');
+    bg.addColorStop(0.78, '#172d44');
+    bg.addColorStop(1, '#0d1c2e');
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
 
-/* ---- Interactive Lily Pads & Lotus Flowers ---- */
-const lilyPads = [
-  { x: 145, y: 175, r: 32, notch: 0.4, flower: '#f7c5d3', vx: 0, vy: 0, rot: 0 },
-  { x: 190, y: 145, r: 22, notch: 2.1, flower: null, vx: 0, vy: 0, rot: 0 },
-  { x: 485, y: 195, r: 36, notch: 3.6, flower: '#fff1d6', vx: 0, vy: 0, rot: 0 },
-  { x: 455, y: 245, r: 23, notch: 1.1, flower: null, vx: 0, vy: 0, rot: 0 },
-  { x: 155, y: 455, r: 34, notch: 5.0, flower: '#f9d4df', vx: 0, vy: 0, rot: 0 },
-  { x: 485, y: 450, r: 30, notch: 2.6, flower: null, vx: 0, vy: 0, rot: 0 },
-  { x: 435, y: 490, r: 21, notch: 0
+  // Warm sunlit reflection in the center (like the reference)
+  const sun = ctx.createRadialGradient(W * 0.5, H * 0.47, 10, W * 0.5, H * 0.47, Math.min(W, H) * 0.34);
+  sun.addColorStop(0, night ? 'rgba(232, 207, 160, 0.14)' : 'rgba(246, 204, 146, 0.34)');
+  sun.addColorStop(0.6, night ? 'rgba(130, 175, 195, 0.06)' : 'rgba(180, 215, 225, 0.14)');
+  sun.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, W, H);
+
+  // Soft shimmering water caustics
+  ctx.save();
+  ctx.strokeStyle = night ? 'rgba(180, 220, 235, 0.06)' : 'rgba(220, 242, 250, 0.09)';
+  ctx.lineWidth = 1.6;
+  for (let i = 0; i < 9; i++) {
+    const cx = W * (0.12 + (i % 3) * 0.38) + Math.sin(t * 0.5 + i) * 30;
+    const cy = H * (0.2 + Math.floor(i / 3) * 0.3) + Math.cos(t * 0.45 + i * 1.4) * 24;
+    const rx = 95 + Math.sin(t * 0.7 + i) * 18;
+    const ry = 55 + Math.cos(t * 0.6 + i) * 12;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, t * 0.08 + i, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawKoi(k, t) {
+  const wag = Math.sin(t * (5.2 + k.speed * 2.2) + k.phase);
+  ctx.save();
+  ctx.translate(k.x, k.y);
+  ctx.rotate(k.angle);
+
+  // Shadow
+  ctx.fillStyle = 'rgba(4, 12, 20, 0.32)';
+  ctx.beginPath();
+  ctx.ellipse(-2, 9, k.size * 1.45, k.size * 0.48, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Pectoral fins
+  ctx.fillStyle = k.palette.fin;
+  ctx.globalAlpha = 0.8;
+  ctx.beginPath();
+  ctx.ellipse(k.size * 0.2, -k.size * 0.68, k.size * 0.55, k.size * 0.22, -0.5 + wag * 0.14, 0, Math.PI * 2);
+  ctx.ellipse(k.size * 0.2, k.size * 0.68, k.size * 0.55, k.size * 0.22, 0.5 - wag * 0.14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // Flowing tail
+  ctx.fillStyle = k.palette.fin;
+  ctx.beginPath();
+  ctx.moveTo(-k.size * 1.1, 0);
+  ctx.quadraticCurveTo(-k.size * 1.8, wag * k.size * 0.6, -k.size * 2.35, -k.size * 0.45 + wag * k.size * 0.5);
+  ctx.quadraticCurveTo(-k.size * 1.85, wag * k.size * 0.25, -k.size * 2.35, k.size * 0.45 + wag * k.size * 0.5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Body
+  ctx.fillStyle = k.palette.body;
+  ctx.beginPath();
+  ctx.moveTo(k.size * 1.3, 0);
+  ctx.quadraticCurveTo(k.size * 0.5, -k.size * 0.6, -k.size * 1.25, wag * k.size * 0.2);
+  ctx.quadraticCurveTo(k.size * 0.5, k.size * 0.6, k.size * 1.3, 0);
+  ctx.fill();
+
+  // Markings
+  ctx.fillStyle = k.palette.spot;
+  ctx.beginPath();
+  ctx.ellipse(k.size * 0.25, -k.size * 0.08, k.size * 0.46, k.size * 0.24, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#181c20';
+  ctx.beginPath();
+  ctx.arc(k.size * 0.88, -k.size * 0.24, 1.3, 0, Math.PI * 2);
+  ctx.arc(k.size * 0.88, k.size * 0.24, 1.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawLilyPad(p, t) {
+  const sway = Math.sin(t * 1.0 + p.notch) * 0.05;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.notch + sway);
+
+  ctx.fillStyle = 'rgba(4, 14, 20, 0.34)';
+  ctx.beginPath();
+  ctx.arc(4, 6, p.r, 0.2, Math.PI * 2 - 0.2);
+  ctx.lineTo(4, 6);
+  ctx.closePath();
+  ctx.fill();
+
+  const grad = ctx.createRadialGradient(-p.r * 0.2, -p.r * 0.2, 2, 0, 0, p.r);
+  grad.addColorStop(0, '#4e7d5e');
+  grad.addColorStop(1, '#264738');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, p.r, 0.22, Math.PI * 2 - 0.22);
+  ctx.lineTo(0, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  if (p.flower) {
+    ctx.fillStyle = p.flower;
+    for (let i = 0; i < 8; i++) {
+      ctx.save();
+      ctx.rotate((i / 8) * Math.PI * 2);
+      ctx.beginPath();
+      ctx.ellipse(p.r * 0.22, 0, p.r * 0.22, p.r * 0.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#f2c95d';
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawFlowerClusters(t) {
+  flowerClusters.forEach((c, idx) => {
+    const swayX = Math.sin(t * 0.7 + idx) * 3;
+    const swayY = Math.cos(t * 0.6 + idx) * 2;
+    ctx.save();
+    ctx.translate(c.x + swayX, c.y + swayY);
+
+    // Soft dark foliage base
+    ctx.fillStyle = 'rgba(18, 38, 34, 0.72)';
+    ctx.beginPath();
+    ctx.arc(0, 0, c.r * 0.92, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hydrangea florets
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + idx;
+      const dist = (i % 3) * (c.r * 0.24) + 12;
+      ctx.fillStyle = c.colors[i % c.colors.length];
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist, 12 + (i % 4) * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+}
+
+function drawWishLight(l, t) {
+  const pulse = 0.78 + Math.sin(t * 2.6 + l.phase) * 0.22;
+  const isPriv = l.wish.isPrivate;
+  const halo = isPriv ? `rgba(206, 178, 255, ${0.72 * pulse})` : `rgba(255, 232, 168, ${0.85 * pulse})`;
+  const core = isPriv ? '#f3e8ff' : '#fffbe8';
+
+  ctx.save();
+  ctx.translate(l.x, l.y + Math.sin(t * 2 + l.phase) * 2);
+
+  // Outer warm glow
+  const g = ctx.createRadialGradient(0, 0, 1, 0, 0, 22);
+  g.addColorStop(0, halo);
+  g.addColorStop(0.5, isPriv ? 'rgba(180, 145, 245, 0.22)' : 'rgba(255, 215, 130, 0.22)');
+  g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mini glowing orb
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.arc(0, 0, 4.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+let t = 0;
+function animate() {
+  t += 0.016;
+  drawWaterBackdrop(t);
+
+  // Koi
+  kois.forEach((k) => {
+    k.speed += (k.baseSpeed - k.speed) * 0.03;
+    k.turn += (Math.random() - 0.5) * 0.016;
+    k.turn *= 0.94;
+    k.angle += k.turn;
+
+    // Gentle edge steering
+    const margin = 55;
+    if (k.x < margin || k.x > W - margin || k.y < margin || k.y > H - margin) {
+      const toCenter = Math.atan2(H / 2 - k.y, W / 2 - k.x);
+      let diff = toCenter - k.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      k.angle += diff * 0.045;
+    }
+
+    k.x += Math.cos(k.angle) * k.speed;
+    k.y += Math.sin(k.angle) * k.speed;
+    drawKoi(k, t);
+  });
+
+  // Ripples
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const rp = ripples[i];
+    rp.r += 1.4;
+    rp.alpha -= 0.011;
+    if (rp.alpha <= 0 || rp.r > rp.maxR) { ripples.splice(i, 1); continue; }
+    ctx.strokeStyle = `rgba(232, 248, 255, ${rp.alpha})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Lily Pads
+  lilyPads.forEach((p) => {
+    p.x += p.vx; p.y += p.vy;
+    p.vx *= 0.96; p.vy *= 0.96;
+    p.x = Math.max(p.r, Math.min(W - p.r, p.x));
+    p.y = Math.max(p.r, Math.min(H - p.r, p.y));
+    drawLilyPad(p, t);
+  });
+
+  // Corner Blossoms
+  drawFlowerClusters(t);
+
+  // Floating Mini Wish Lights
+  wishLights.forEach((l) => {
+    l.x += l.vx; l.y += l.vy;
+    if (l.x < 40 || l.x > W - 40) l.vx *= -1;
+    if (l.y < 40 || l.y > H - 95) l.vy *= -1;
+    drawWishLight(l, t);
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+setInterval(syncWishLights, 60000);
+</script>
+</body>
+</html>
