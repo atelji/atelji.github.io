@@ -617,4 +617,767 @@
 
   // Gradient Sky Dome Shader
   const skyUniforms = {
-    topColor: { value: new THREE.Color('#8
+    topColor: { value: new THREE.Color('#8ac7e0') },
+    bottomColor: { value: new THREE.Color('#e8f2dc') }
+  };
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(180, 32, 20),
+    new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader: `varying vec3 vWorldPos; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+      fragmentShader: `uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vWorldPos; void main(){ float h = normalize(vWorldPos).y; gl_FragColor = vec4(mix(bottomColor, topColor, pow(max(h, 0.0), 0.65)), 1.0); }`
+    })
+  );
+  scene.add(skyDome);
+
+  // Sun / Moon Disc in the Sky
+  const celestialMat = new THREE.MeshBasicMaterial({ color: 0xfff5cc, fog: false });
+  const celestialDisc = new THREE.Mesh(new THREE.SphereGeometry(7, 20, 20), celestialMat);
+  celestialDisc.position.set(55, 68, -90);
+  scene.add(celestialDisc);
+
+  // Overhead 3D Starfield (visible in Moonlit mode)
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(300 * 3);
+  for (let i = 0; i < 300; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.random() * Math.PI * 0.42;
+    const r = 155;
+    starPos[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+    starPos[i * 3 + 1] = r * Math.cos(phi) + 8;
+    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xe6eeff, size: 1.4, transparent: true, opacity: 0.9, fog: false });
+  const starField = new THREE.Points(starGeo, starMat);
+  scene.add(starField);
+
+  // Lighting
+  const hemiLight = new THREE.HemisphereLight(0xdff5e8, 0x4b6b50, 0.95);
+  scene.add(hemiLight);
+
+  const dirLight = new THREE.DirectionalLight(0xfff5dc, 1.1);
+  dirLight.position.set(28, 46, 22);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(1024, 1024);
+  dirLight.shadow.camera.near = 5;
+  dirLight.shadow.camera.far = 135;
+  const dCam = 48;
+  dirLight.shadow.camera.left = -dCam; dirLight.shadow.camera.right = dCam;
+  dirLight.shadow.camera.top = dCam; dirLight.shadow.camera.bottom = -dCam;
+  scene.add(dirLight);
+
+  /* ---- Terrain ---- */
+  const WORLD_RADIUS = 52;
+  const ZONE1_R = 20.5;
+  const ZONE2_R = 36.5;
+
+  function terrainHeight(x, z) {
+    const r = Math.hypot(x, z);
+    if (r < 9) return 0;
+    const blend = Math.min(1, (r - 9) / 10);
+    return (Math.sin(x * 0.11) * Math.cos(z * 0.11) * 0.78 + Math.sin((x + z) * 0.06) * 0.45) * blend;
+  }
+
+  const groundGeo = new THREE.PlaneGeometry(140, 140, 76, 76);
+  groundGeo.rotateX(-Math.PI / 2);
+  const posAttr = groundGeo.attributes.position;
+  const colors = [];
+  const cZone1 = new THREE.Color('#7db578'), cZone2 = new THREE.Color('#5a9467'), cZone3 = new THREE.Color('#39696b'), cPath = new THREE.Color('#c8b691');
+
+  for (let i = 0; i < posAttr.count; i++) {
+    const x = posAttr.getX(i), z = posAttr.getZ(i);
+    posAttr.setY(i, terrainHeight(x, z));
+    const r = Math.hypot(x, z);
+    const col = new THREE.Color();
+    if (r < ZONE1_R) col.copy(cZone1);
+    else if (r < ZONE2_R) col.copy(cZone1).lerp(cZone2, (r - ZONE1_R) / (ZONE2_R - ZONE1_R));
+    else col.copy(cZone2).lerp(cZone3, Math.min(1, (r - ZONE2_R) / 14));
+
+    const onPath = (Math.abs(x) < 1.9 && z > -20 && z < 8) || (Math.abs(z) < 1.7 && x > -5 && x < 24);
+    if (onPath && r > 4.5) col.lerp(cPath, 0.55);
+    colors.push(col.r, col.g, col.b);
+  }
+  groundGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  groundGeo.computeVertexNormals();
+  const groundMesh = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.02 }));
+  groundMesh.receiveShadow = true;
+  scene.add(groundMesh);
+
+  /* ---- Distant Mountain Valley Ring ---- */
+  const mountainMat = new THREE.MeshStandardMaterial({ color: 0x5c7c7d, roughness: 0.95, flatShading: true });
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const dist = 74 + (i % 3) * 9;
+    const h = 18 + (i % 5) * 6;
+    const w = 14 + (i % 4) * 4;
+    const peak = new THREE.Mesh(new THREE.ConeGeometry(w, h, 5), mountainMat);
+    peak.position.set(Math.cos(a) * dist, h * 0.42 - 2, Math.sin(a) * dist);
+    peak.rotation.y = i * 0.7;
+    scene.add(peak);
+  }
+
+  /* ---- Instanced Swaying Grass Tufts (1,200 blades, 1 draw call!) ---- */
+  const GRASS_COUNT = 1200;
+  const grassGeo = new THREE.ConeGeometry(0.09, 0.48, 3);
+  grassGeo.translate(0, 0.24, 0);
+  const grassMat = new THREE.MeshStandardMaterial({ color: 0x6ca868, roughness: 0.85 });
+  const grassMesh = new THREE.InstancedMesh(grassGeo, grassMat, GRASS_COUNT);
+  const dummy = new THREE.Object3D();
+  const POND_POS = { x: -5.5, z: -4.5, r: 4.8 };
+
+  let gIdx = 0;
+  for (let i = 0; i < GRASS_COUNT * 2 && gIdx < GRASS_COUNT; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 3 + Math.random() * (WORLD_RADIUS - 3);
+    const gx = Math.cos(a) * r, gz = Math.sin(a) * r;
+    if (Math.hypot(gx - POND_POS.x, gz - POND_POS.z) < POND_POS.r + 0.6) continue;
+    dummy.position.set(gx, terrainHeight(gx, gz) - 0.02, gz);
+    dummy.rotation.set((Math.random() - 0.5) * 0.2, Math.random() * Math.PI, (Math.random() - 0.5) * 0.2);
+    const s = 0.7 + Math.random() * 0.8;
+    dummy.scale.set(s, s, s);
+    dummy.updateMatrix();
+    grassMesh.setMatrixAt(gIdx++, dummy.matrix);
+  }
+  grassMesh.instanceMatrix.needsUpdate = true;
+  scene.add(grassMesh);
+
+  /* ---- Clearing Lotus Pond ---- */
+  const pondMat = new THREE.MeshStandardMaterial({ color: 0x56b6c7, roughness: 0.16, metalness: 0.18, transparent: true, opacity: 0.9 });
+  const pondMesh = new THREE.Mesh(new THREE.CircleGeometry(POND_POS.r, 32), pondMat);
+  pondMesh.rotation.x = -Math.PI / 2;
+  pondMesh.position.set(POND_POS.x, 0.06, POND_POS.z);
+  scene.add(pondMesh);
+
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9aa39d, roughness: 0.88 });
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45 + (i % 3) * 0.16, 0), stoneMat);
+    rock.position.set(POND_POS.x + Math.cos(a) * (POND_POS.r + 0.15), 0.16, POND_POS.z + Math.sin(a) * (POND_POS.r + 0.15));
+    rock.scale.y = 0.6; rock.castShadow = true; scene.add(rock);
+  }
+
+  /* ---- Trees, Standing Stones & Colliders ---- */
+  const colliders = [];
+  function createTree(x, z, type) {
+    const g = new THREE.Group();
+    g.position.set(x, terrainHeight(x, z), z);
+    const isBirch = type === 'birch', isAncient = type === 'ancient';
+    const trunkH = isAncient ? 4.4 : (isBirch ? 3.8 : 3.0);
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.36, trunkH, 7),
+      new THREE.MeshStandardMaterial({ color: isBirch ? 0xebe6dc : (isAncient ? 0x453d4f : 0x6e503b), roughness: 0.9 })
+    );
+    trunk.position.y = trunkH / 2; trunk.castShadow = true; g.add(trunk);
+
+    const leafMat = new THREE.MeshStandardMaterial({ color: isAncient ? 0x305966 : (isBirch ? 0x6ca868 : 0x4a8251), roughness: 0.85, flatShading: true });
+    if (isBirch) {
+      const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 0), leafMat); c1.position.set(0, trunkH + 0.6, 0); c1.castShadow = true;
+      const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), leafMat); c2.position.set(0.65, trunkH - 0.1, 0.4);
+      g.add(c1, c2);
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(2.0 - i * 0.42, 2.2, 7), leafMat);
+        cone.position.y = trunkH + i * 1.15; cone.castShadow = true; g.add(cone);
+      }
+    }
+    scene.add(g);
+    colliders.push({ x, z, r: 0.65 });
+  }
+
+  let seed = 42;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 115; i++) {
+    const angle = rand() * Math.PI * 2, r = 11.5 + rand() * (WORLD_RADIUS - 13);
+    const x = Math.cos(angle) * r, z = Math.sin(angle) * r;
+    if (Math.hypot(x - POND_POS.x, z - POND_POS.z) < 6.8) continue;
+    if (Math.abs(x) < 2.8 && z > -22 && z < 10) continue;
+    if (Math.abs(z) < 2.8 && x > -5 && x < 24) continue;
+    if (Math.abs(r - ZONE1_R) < 1.8 || Math.abs(r - ZONE2_R) < 1.8) continue;
+    createTree(x, z, r > ZONE2_R ? 'ancient' : (r > ZONE1_R ? 'birch' : 'pine'));
+  }
+
+  const runeMat = new THREE.MeshStandardMaterial({ color: 0x5c6878, emissive: 0x3b6ea5, emissiveIntensity: 0.35, roughness: 0.7 });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.3, x = Math.cos(a) * 43, z = Math.sin(a) * 43;
+    const monolith = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.2, 0.7), runeMat);
+    monolith.position.set(x, terrainHeight(x, z) + 1.9, z); monolith.rotation.y = -a; monolith.castShadow = true;
+    scene.add(monolith); colliders.push({ x, z, r: 0.9 });
+  }
+
+  function createWardRing(radius, colorHex) {
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius, radius, 2.2, 64, 1, true),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
+    );
+    mesh.position.y = 1.1; scene.add(mesh); return mesh;
+  }
+  const wardZone2 = createWardRing(ZONE1_R, 0xf2cf7e);
+  const wardZone3 = createWardRing(ZONE2_R, 0xb896ff);
+  function syncWards() { const u = getUnlockedZone(); wardZone2.visible = u < 2; wardZone3.visible = u < 3; }
+
+  /* ---- Player ---- */
+  const player = new THREE.Group();
+  const cloakMat = new THREE.MeshStandardMaterial({ color: 0x2f6b4f, roughness: 0.75 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf7dfc9, roughness: 0.7 });
+  const hatMat = new THREE.MeshStandardMaterial({ color: 0x24523d, roughness: 0.8 });
+
+  const bodyMesh = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.35, 10), cloakMat); bodyMesh.position.y = 0.75; bodyMesh.castShadow = true; player.add(bodyMesh);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 12), skinMat); headMesh.position.y = 1.56; headMesh.castShadow = true; player.add(headMesh);
+  const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.62, 0.08, 12), hatMat); hatBrim.position.y = 1.78; player.add(hatBrim);
+  const hatTop = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.75, 10), hatMat); hatTop.position.set(0, 2.15, -0.06); hatTop.rotation.x = -0.18; hatTop.castShadow = true; player.add(hatTop);
+  const satchel = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.5, 0.28), new THREE.MeshStandardMaterial({ color: 0x8b6241, roughness: 0.85 })); satchel.position.set(0, 1.0, -0.42); player.add(satchel);
+
+  const lanternBulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe9a3 }));
+  lanternBulb.position.set(0.45, 1.12, 0.22); player.add(lanternBulb);
+  const playerLight = new THREE.PointLight(0xffdf9e, 0.5, 15);
+  playerLight.position.set(0.45, 1.5, 0.22); player.add(playerLight);
+
+  player.position.set(0, 0, 5);
+  scene.add(player);
+
+  /* ---- NPCs ---- */
+  const NPCS = [
+    { id: 'rowen', name: 'Elder Rowen', x: 2.2, z: -3.2, color: 0x7a5c3e, hat: 0x4a3826 },
+    { id: 'liora', name: 'Keeper Liora', x: 24.5, z: -1.5, color: 0x8f5b8c, hat: 0x5d365c },
+    { id: 'sylph', name: 'Archivist Sylph', x: 0, z: -41.5, color: 0x3b6e8c, hat: 0x22445c }
+  ];
+
+  const npcMeshes = NPCS.map((n) => {
+    const g = new THREE.Group();
+    g.position.set(n.x, terrainHeight(n.x, n.z), n.z);
+    const robe = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.5, 10), new THREE.MeshStandardMaterial({ color: n.color, roughness: 0.8 })); robe.position.y = 0.78; robe.castShadow = true; g.add(robe);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 12), skinMat); head.position.y = 1.68; g.add(head);
+    const hood = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.75, 10), new THREE.MeshStandardMaterial({ color: n.hat, roughness: 0.8 })); hood.position.y = 2.15; g.add(hood);
+    const marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: 0xffe07d })); marker.position.y = 3.0; g.add(marker);
+    const light = new THREE.PointLight(0xffe099, 0.7, 9); light.position.set(0, 2.2, 0.5); g.add(light);
+    scene.add(g); colliders.push({ x: n.x, z: n.z, r: 0.8 });
+    return { ...n, group: g, marker };
+  });
+
+  /* ---- Collectible Herbs ---- */
+  const activeHerbs = [];
+  function buildHerbMesh(sp) {
+    const g = new THREE.Group();
+    const mainMat = new THREE.MeshStandardMaterial({ color: sp.color, emissive: sp.color, emissiveIntensity: sp.zone === 3 ? 0.45 : 0.14, roughness: 0.55 });
+    const accMat = new THREE.MeshStandardMaterial({ color: sp.accent, emissive: sp.accent, emissiveIntensity: sp.zone === 3 ? 0.55 : 0.18, roughness: 0.45 });
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0x457d4d, roughness: 0.85 });
+
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.38, 0.52, 20), new THREE.MeshBasicMaterial({ color: sp.accent, transparent: true, opacity: 0.48, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring);
+
+    if (sp.shape === 'fern' || sp.shape === 'clover') {
+      for (let i = 0; i < 5; i++) {
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.75, 5), mainMat);
+        leaf.position.y = 0.28; leaf.rotation.z = 0.75; leaf.rotation.y = (i / 5) * Math.PI * 2; g.add(leaf);
+      }
+    } else if (sp.shape === 'mushroom') {
+      for (let i = 0; i < 3; i++) {
+        const sc = 0.7 + i * 0.2;
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * sc, 0.11 * sc, 0.42 * sc, 6), accMat);
+        st.position.set((i - 1) * 0.22, 0.21 * sc, (i % 2) * 0.14);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.3 * sc, 0.24 * sc, 8), mainMat);
+        cap.position.set(st.position.x, 0.44 * sc, st.position.z); g.add(st, cap);
+      }
+    } else if (sp.shape === 'spire') {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.15, 6), stemMat); stem.position.y = 0.58; g.add(stem);
+      for (let i = 0; i < 6; i++) {
+        const bell = new THREE.Mesh(new THREE.SphereGeometry(0.14, 7, 7), i % 2 ? mainMat : accMat);
+        bell.position.set(Math.cos(i * 1.4) * 0.16, 0.42 + i * 0.13, Math.sin(i * 1.4) * 0.16); g.add(bell);
+      }
+    } else if (sp.shape === 'moss') {
+      for (let i = 0; i < 4; i++) {
+        const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), mainMat);
+        puff.scale.y = 0.55; puff.position.set((i - 1.5) * 0.18, 0.14, (i % 2 ? 0.14 : -0.14)); g.add(puff);
+      }
+    } else {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.55, 6), stemMat); stem.position.y = 0.27; g.add(stem);
+      for (let i = 0; i < 6; i++) {
+        const petal = new THREE.Mesh(new THREE.SphereGeometry(0.16, 7, 7), mainMat);
+        petal.scale.set(1.2, 0.45, 0.7); const a = (i / 6) * Math.PI * 2;
+        petal.position.set(Math.cos(a) * 0.22, 0.56, Math.sin(a) * 0.22); petal.rotation.y = -a; g.add(petal);
+      }
+      const center = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), accMat); center.position.y = 0.58; g.add(center);
+    }
+    return g;
+  }
+
+  function pickSpotInZone(zone, isPond = false) {
+    if (isPond) {
+      const a = Math.random() * Math.PI * 2, dist = 1.2 + Math.random() * (POND_POS.r - 1.6);
+      return { x: POND_POS.x + Math.cos(a) * dist, z: POND_POS.z + Math.sin(a) * dist, y: 0.08 };
+    }
+    const minR = zone === 1 ? 4.5 : (zone === 2 ? ZONE1_R + 2 : ZONE2_R + 2);
+    const maxR = zone === 1 ? ZONE1_R - 2 : (zone === 2 ? ZONE2_R - 2 : WORLD_RADIUS - 3.5);
+    for (let tries = 0; tries < 25; tries++) {
+      const a = Math.random() * Math.PI * 2, r = minR + Math.random() * (maxR - minR);
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (Math.hypot(x - POND_POS.x, z - POND_POS.z) < POND_POS.r + 1.2) continue;
+      if (colliders.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 1.1)) continue;
+      return { x, z, y: terrainHeight(x, z) };
+    }
+    return { x: minR, z: 0, y: terrainHeight(minR, 0) };
+  }
+
+  function spawnHerb(speciesId) {
+    const sp = SPECIES_MAP[speciesId];
+    const spot = pickSpotInZone(sp.zone, sp.id === 'pond_lotus');
+    const group = buildHerbMesh(sp);
+    group.position.set(spot.x, spot.y, spot.z);
+    scene.add(group);
+    activeHerbs.push({ species: sp, group, x: spot.x, z: spot.z, baseY: spot.y, phase: Math.random() * 6 });
+  }
+  SPECIES.forEach((sp) => {
+    const count = sp.rarity === 'Common' ? 5 : (sp.rarity === 'Uncommon' ? 4 : (sp.rarity === 'Rare' ? 3 : 2));
+    for (let i = 0; i < count; i++) spawnHerb(sp.id);
+  });
+
+  /* ---- Ambient Pollen / Fireflies & Harvest Bursts ---- */
+  const PARTICLE_COUNT = 160;
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new Float32Array(PARTICLE_COUNT * 3);
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    pPos[i * 3] = (Math.random() - 0.5) * 96; pPos[i * 3 + 1] = 0.8 + Math.random() * 6.5; pPos[i * 3 + 2] = (Math.random() - 0.5) * 96;
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({ color: 0xfff3b0, size: 0.28, transparent: true, opacity: 0.85 });
+  scene.add(new THREE.Points(pGeo, pMat));
+
+  const bursts = [];
+  function spawnBurst(x, y, z, colorHex) {
+    for (let i = 0; i < 10; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 }));
+      m.position.set(x, y + 0.4, z); scene.add(m);
+      bursts.push({ mesh: m, vx: (Math.random() - 0.5) * 0.12, vy: 0.08 + Math.random() * 0.1, vz: (Math.random() - 0.5) * 0.12, life: 1 });
+    }
+  }
+
+  function updateSceneTheme() {
+    const hasBrightLantern = hasCompleted('q4');
+    if (isMoonlit) {
+      skyUniforms.topColor.value.set('#070c1f');
+      skyUniforms.bottomColor.value.set('#1a284d');
+      scene.fog = new THREE.FogExp2('#111b36', 0.017);
+      celestialMat.color.set('#dce8ff');
+      starField.visible = true;
+      mountainMat.color.set('#1e2a45');
+      grassMat.color.set('#2b5254');
+      hemiLight.color.set('#5a78c2'); hemiLight.groundColor.set('#141d30'); hemiLight.intensity = 0.6;
+      dirLight.color.set('#a8c8ff'); dirLight.intensity = 0.5;
+      playerLight.intensity = hasBrightLantern ? 2.6 : 1.7;
+      playerLight.distance = hasBrightLantern ? 24 : 15;
+      pondMat.color.set('#1e526e');
+      pMat.color.set('#a8f5ff'); pMat.size = 0.36;
+    } else {
+      skyUniforms.topColor.value.set('#78bdd9');
+      skyUniforms.bottomColor.value.set('#eef3dc');
+      scene.fog = new THREE.FogExp2('#d8eadf', 0.011);
+      celestialMat.color.set('#fff5cc');
+      starField.visible = false;
+      mountainMat.color.set('#6d9491');
+      grassMat.color.set('#6ca868');
+      hemiLight.color.set('#e8f7ec'); hemiLight.groundColor.set('#5b7d5e'); hemiLight.intensity = 0.95;
+      dirLight.color.set('#fff4d6'); dirLight.intensity = 1.1;
+      playerLight.intensity = hasBrightLantern ? 0.6 : 0.25;
+      pondMat.color.set('#5ec4d4');
+      pMat.color.set('#fff7c2'); pMat.size = 0.24;
+    }
+  }
+
+  /* =========================================================
+     6. 360° ORBIT + ZOOM CAMERA CONTROLS
+     ========================================================= */
+  let camYaw = 0, targetYaw = 0;
+  let camPitch = 0.68, targetPitch = 0.68;
+  let camDist = 18.5, targetDist = 18.5;
+  const MIN_DIST = 6.5, MAX_DIST = 28, MIN_PITCH = 0.24, MAX_PITCH = 1.2;
+
+  const activePointers = new Map();
+  let lastOrbitX = 0, lastOrbitY = 0, lastPinch = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 1) {
+      lastOrbitX = e.clientX; lastOrbitY = e.clientY;
+      canvas.classList.add('orbiting');
+    } else if (activePointers.size === 2) {
+      const [p1, p2] = [...activePointers.values()];
+      lastPinch = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 2) {
+      const [p1, p2] = [...activePointers.values()];
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      if (lastPinch > 0) {
+        targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, targetDist - (dist - lastPinch) * 0.06));
+      }
+      lastPinch = dist;
+      return;
+    }
+
+    const dx = e.clientX - lastOrbitX;
+    const dy = e.clientY - lastOrbitY;
+    lastOrbitX = e.clientX; lastOrbitY = e.clientY;
+    targetYaw -= dx * 0.0065;
+    targetPitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, targetPitch + dy * 0.005));
+  });
+
+  function releaseOrbit(e) {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) lastPinch = 0;
+    if (activePointers.size === 0) canvas.classList.remove('orbiting');
+  }
+  window.addEventListener('pointerup', releaseOrbit);
+  window.addEventListener('pointercancel', releaseOrbit);
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, targetDist + e.deltaY * 0.015));
+  }, { passive: false });
+
+  document.getElementById('zoomInBtn').addEventListener('click', () => {
+    targetDist = Math.max(MIN_DIST, targetDist - 3.2);
+  });
+  document.getElementById('zoomOutBtn').addEventListener('click', () => {
+    targetDist = Math.min(MAX_DIST, targetDist + 3.2);
+  });
+  document.getElementById('camResetBtn').addEventListener('click', () => {
+    targetYaw = 0; targetPitch = 0.68; targetDist = 18.5;
+  });
+
+  /* =========================================================
+     7. MOVEMENT & KEYBOARD / D-PAD CONTROLS
+     ========================================================= */
+  const keys = { up: false, down: false, left: false, right: false };
+  function setKey(code, val) {
+    if (code === 'KeyW' || code === 'ArrowUp') keys.up = val;
+    if (code === 'KeyS' || code === 'ArrowDown') keys.down = val;
+    if (code === 'KeyA' || code === 'ArrowLeft') keys.left = val;
+    if (code === 'KeyD' || code === 'ArrowRight') keys.right = val;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+    if (e.code === 'Escape') { closeBook(); closeDialogue(); return; }
+    if (e.code === 'KeyB') { toggleBook(); return; }
+    if ((e.code === 'KeyE' || e.code === 'Space') && !e.repeat) {
+      if (dialogueOpen) advanceDialogue();
+      else if (!bookOpen) triggerAction();
+      return;
+    }
+    setKey(e.code, true);
+  });
+  window.addEventListener('keyup', (e) => setKey(e.code, false));
+
+  document.querySelectorAll('.dpad-btn').forEach((btn) => {
+    const dir = btn.dataset.dir;
+    const press = (e) => { e.preventDefault(); keys[dir] = true; btn.classList.add('active'); };
+    const release = () => { keys[dir] = false; btn.classList.remove('active'); };
+    btn.addEventListener('pointerdown', press);
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointerleave', release);
+    btn.addEventListener('pointercancel', release);
+  });
+  document.getElementById('actionBtn').addEventListener('click', () => {
+    if (dialogueOpen) advanceDialogue(); else triggerAction();
+  });
+
+  /* =========================================================
+     8. NPC DIALOGUE & 6-QUEST HANDLER
+     ========================================================= */
+  const dlgBox = document.getElementById('dialogueBox');
+  const dlgSpeaker = document.getElementById('dlgSpeaker');
+  const dlgText = document.getElementById('dlgText');
+  const dlgActions = document.getElementById('dlgActions');
+  let dialogueOpen = false, currentDlgCallback = null;
+
+  function showDialogue(speaker, text, btnLabel = 'Continue', onConfirm = null) {
+    dialogueOpen = true;
+    keys.up = keys.down = keys.left = keys.right = false;
+    dlgSpeaker.textContent = speaker;
+    dlgText.textContent = text;
+    dlgActions.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'dlg-btn'; btn.textContent = btnLabel;
+    btn.addEventListener('click', advanceDialogue);
+    dlgActions.appendChild(btn);
+    currentDlgCallback = onConfirm;
+    dlgBox.classList.add('open');
+    playChime(523.25, 0.22);
+  }
+  function advanceDialogue() { const cb = currentDlgCallback; closeDialogue(); if (cb) cb(); }
+  function closeDialogue() { dialogueOpen = false; currentDlgCallback = null; dlgBox.classList.remove('open'); }
+
+  function talkToNPC(npc) {
+    const npcQuests = QUESTS.filter((q) => q.npc === npc.id);
+    const nextQ = npcQuests.find((q) => !hasCompleted(q.id));
+
+    if (!nextQ) {
+      showDialogue(npc.name, `You’ve completed all of my tasks! Your Field Book currently holds ${getUniqueCount()} of ${SPECIES.length} species.`, 'Farewell');
+      return;
+    }
+
+    if (!hasAccepted(nextQ.id)) {
+      showDialogue(npc.name, nextQ.intro, 'Accept Quest', () => {
+        state.accepted.push(nextQ.id);
+        saveState(); updateQuestTrackerUI();
+        showToast(`Quest Started: ${nextQ.title}`);
+      });
+    } else if (isQuestReady(nextQ)) {
+      showDialogue(npc.name, nextQ.complete, 'Complete Quest', () => {
+        state.completed.push(nextQ.id);
+        saveState(); syncWards(); updateSceneTheme(); updateQuestTrackerUI();
+        playFanfare();
+        showToast(nextQ.rewardToast);
+      });
+    } else {
+      showDialogue(npc.name, `Still gathering for "${nextQ.title}"? Progress: ${formatReqProgress(nextQ)}.`, 'On my way');
+    }
+  }
+
+  /* =========================================================
+     9. HERBARIUM FIELD BOOK
+     ========================================================= */
+  const bookBackdrop = document.getElementById('bookBackdrop');
+  const bookGrid = document.getElementById('bookGrid');
+  const bookDetail = document.getElementById('bookDetail');
+  let bookOpen = false;
+
+  function renderBook() {
+    document.getElementById('bookCountText').textContent = `${getUniqueCount()} / ${SPECIES.length} Species Recorded`;
+    document.getElementById('bookTotalPicked').textContent = `${getTotalPicked()} Total Pressed`;
+    bookGrid.innerHTML = '';
+
+    SPECIES.forEach((sp) => {
+      const cnt = getCount(sp.id), discovered = cnt > 0;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `entry-card ${discovered ? '' : 'locked'} ${state.selectedEntry === sp.id ? 'selected' : ''}`;
+      card.innerHTML = `<div class="entry-thumb">${getBotanicalSVG(sp, !discovered)}</div><div class="entry-name">${discovered ? sp.name : '???'}</div><div class="entry-count">${discovered ? `Pressed ×${cnt}` : `Zone ${sp.zone}`}</div>`;
+      card.addEventListener('click', () => { state.selectedEntry = sp.id; playChime(587, 0.14, 'triangle', 0.03); renderBook(); });
+      bookGrid.appendChild(card);
+    });
+
+    const sp = SPECIES_MAP[state.selectedEntry] || SPECIES[0];
+    const cnt = getCount(sp.id), discovered = cnt > 0;
+    bookDetail.innerHTML = `
+      <div class="detail-art">${getBotanicalSVG(sp, !discovered)}</div>
+      <h3 class="detail-title">${discovered ? sp.name : 'Undiscovered Specimen'}</h3>
+      <p class="detail-latin">${discovered ? sp.latin : 'Species unrecorded'}</p>
+      <div class="detail-tags"><span class="detail-tag">${sp.zoneName}</span><span class="detail-tag">${sp.rarity}</span>${discovered ? `<span class="detail-tag">Collected ×${cnt}</span>` : ''}</div>
+      <p class="detail-lore">${discovered ? sp.lore : `Explore ${sp.zoneName} to discover and press this botanical specimen into your archive.`}</p>
+    `;
+  }
+  function openBook() { bookOpen = true; keys.up = keys.down = keys.left = keys.right = false; renderBook(); bookBackdrop.classList.add('open'); playChime(493.88, 0.2, 'triangle', 0.04); }
+  function closeBook() { bookOpen = false; bookBackdrop.classList.remove('open'); }
+  function toggleBook() { bookOpen ? closeBook() : openBook(); }
+
+  document.getElementById('bookBtn').addEventListener('click', toggleBook);
+  document.getElementById('bookClose').addEventListener('click', closeBook);
+  bookBackdrop.addEventListener('click', (e) => { if (e.target === bookBackdrop) closeBook(); });
+  document.getElementById('resetProgressBtn').addEventListener('click', () => {
+    if (confirm('Clear your Herbarium Field Book and restart quests?')) {
+      state = defaultState(); saveState(); syncWards(); updateSceneTheme(); updateQuestTrackerUI(); renderBook();
+      showToast('Field journal cleared.');
+    }
+  });
+
+  /* =========================================================
+     10. INTERACTION, TOAST & MINIMAP
+     ========================================================= */
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+  }
+
+  let nearestTarget = null;
+  const interactPrompt = document.getElementById('interactPrompt');
+  const actionLbl = document.getElementById('actionLbl');
+
+  function triggerAction() {
+    if (!nearestTarget) return;
+    if (nearestTarget.type === 'npc') {
+      talkToNPC(nearestTarget.ref);
+    } else if (nearestTarget.type === 'herb') {
+      const h = nearestTarget.ref, sp = h.species;
+      const isNew = getCount(sp.id) === 0;
+      state.collected[sp.id] = getCount(sp.id) + 1;
+      state.selectedEntry = sp.id;
+      saveState(); updateQuestTrackerUI();
+      spawnBurst(h.x, h.baseY, h.z, sp.accent);
+      scene.remove(h.group);
+      const idx = activeHerbs.indexOf(h); if (idx > -1) activeHerbs.splice(idx, 1);
+      playChime(isNew ? 880 : 698.46, 0.4, 'sine', 0.07);
+      showToast(isNew ? `✦ New Species Recorded: ${sp.name}!` : `Gathered ${sp.name} (×${state.collected[sp.id]})`);
+      setTimeout(() => spawnHerb(sp.id), 20000);
+    }
+  }
+
+  const miniCanvas = document.getElementById('minimapCanvas');
+  const mctx = miniCanvas.getContext('2d');
+  function drawMinimap() {
+    const S = 120, C = 60, scale = 54 / WORLD_RADIUS;
+    mctx.clearRect(0, 0, S, S);
+    mctx.fillStyle = isMoonlit ? '#0d172e' : '#dfecd8';
+    mctx.beginPath(); mctx.arc(C, C, 58, 0, Math.PI * 2); mctx.fill();
+    mctx.strokeStyle = isMoonlit ? 'rgba(180,170,255,0.28)' : 'rgba(90,115,85,0.28)';
+    mctx.lineWidth = 1;
+    mctx.beginPath(); mctx.arc(C, C, ZONE2_R * scale, 0, Math.PI * 2); mctx.stroke();
+    mctx.beginPath(); mctx.arc(C, C, ZONE1_R * scale, 0, Math.PI * 2); mctx.stroke();
+    mctx.fillStyle = '#56b6c7';
+    mctx.beginPath(); mctx.arc(C + POND_POS.x * scale, C + POND_POS.z * scale, POND_POS.r * scale, 0, Math.PI * 2); mctx.fill();
+    activeHerbs.forEach((h) => { mctx.fillStyle = h.species.color; mctx.beginPath(); mctx.arc(C + h.x * scale, C + h.z * scale, 1.8, 0, Math.PI * 2); mctx.fill(); });
+    npcMeshes.forEach((n) => { mctx.fillStyle = '#ffe07d'; mctx.beginPath(); mctx.arc(C + n.x * scale, C + n.z * scale, 3.2, 0, Math.PI * 2); mctx.fill(); });
+    mctx.fillStyle = isMoonlit ? '#82f5e8' : '#214d36';
+    mctx.beginPath(); mctx.arc(C + player.position.x * scale, C + player.position.z * scale, 4, 0, Math.PI * 2); mctx.fill();
+    mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.5; mctx.stroke();
+  }
+
+  /* =========================================================
+     11. MAIN LOOP (CAMERA-RELATIVE MOVEMENT + 360° ORBIT)
+     ========================================================= */
+  const zoneTierEl = document.getElementById('zoneTier');
+  const zoneNameEl = document.getElementById('zoneName');
+  let wardWarnCooldown = 0, t = 0;
+
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.016;
+    if (wardWarnCooldown > 0) wardWarnCooldown -= 0.016;
+
+    // Smooth 360° Camera Orbit & Zoom
+    camYaw += (targetYaw - camYaw) * 0.12;
+    camPitch += (targetPitch - camPitch) * 0.12;
+    camDist += (targetDist - camDist) * 0.12;
+
+    // Camera-Relative Movement
+    if (!dialogueOpen && !bookOpen) {
+      let fIn = 0, rIn = 0;
+      if (keys.up) fIn += 1;
+      if (keys.down) fIn -= 1;
+      if (keys.right) rIn += 1;
+      if (keys.left) rIn -= 1;
+
+      if (fIn !== 0 || rIn !== 0) {
+        const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
+        const rgtX =  Math.cos(camYaw), rgtZ = -Math.sin(camYaw);
+        let dx = fwdX * fIn + rgtX * rIn;
+        let dz = fwdZ * fIn + rgtZ * rIn;
+        const len = Math.hypot(dx, dz);
+        dx /= len; dz /= len;
+
+        const speed = hasCompleted('q6') ? 0.23 : 0.175;
+        let nx = player.position.x + dx * speed;
+        let nz = player.position.z + dz * speed;
+
+        const unlocked = getUnlockedZone();
+        const maxR = unlocked === 1 ? ZONE1_R - 0.8 : (unlocked === 2 ? ZONE2_R - 0.8 : WORLD_RADIUS - 2);
+        const nr = Math.hypot(nx, nz);
+        if (nr > maxR) {
+          nx = (nx / nr) * maxR; nz = (nz / nr) * maxR;
+          if (unlocked < 3 && wardWarnCooldown <= 0) {
+            showToast(unlocked === 1 ? 'The Golden Ward blocks your way. Complete Elder Rowen’s quest!' : 'The Violet Ward blocks your way. Complete Keeper Liora’s quest!');
+            wardWarnCooldown = 2.6;
+          }
+        }
+
+        for (const c of colliders) {
+          const cdx = nx - c.x, cdz = nz - c.z, dist = Math.hypot(cdx, cdz), minD = c.r + 0.55;
+          if (dist < minD && dist > 0.001) { nx = c.x + (cdx / dist) * minD; nz = c.z + (cdz / dist) * minD; }
+        }
+
+        player.position.x = nx; player.position.z = nz;
+        const targetRot = Math.atan2(dx, dz);
+        let diff = targetRot - player.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.rotation.y += diff * 0.2;
+        player.position.y = terrainHeight(nx, nz) + Math.abs(Math.sin(t * 11)) * 0.14;
+      } else {
+        player.position.y = terrainHeight(player.position.x, player.position.z);
+      }
+    }
+
+    // Position 360° Orbit Camera around Player
+    const lookY = player.position.y + 1.3;
+    camera.position.set(
+      player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+      lookY + Math.sin(camPitch) * camDist,
+      player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
+    );
+    camera.lookAt(player.position.x, lookY, player.position.z);
+
+    // Zone HUD
+    const pr = Math.hypot(player.position.x, player.position.z);
+    if (pr < ZONE1_R) { zoneTierEl.textContent = 'Zone I'; zoneNameEl.textContent = 'Sunlit Clearing'; }
+    else if (pr < ZONE2_R) { zoneTierEl.textContent = 'Zone II'; zoneNameEl.textContent = 'Birchwood Thicket'; }
+    else { zoneTierEl.textContent = 'Zone III'; zoneNameEl.textContent = 'Moonlit Hollow'; }
+
+    // Proximity Check
+    nearestTarget = null;
+    const gatherReach = hasCompleted('q2') ? 3.8 : 2.6;
+    let bestDist = Math.max(3.3, gatherReach);
+
+    for (const n of npcMeshes) {
+      n.marker.rotation.y = t * 2;
+      n.marker.position.y = 3.0 + Math.sin(t * 3) * 0.18;
+      const d = Math.hypot(player.position.x - n.x, player.position.z - n.z);
+      if (d < 3.3 && d < bestDist) { bestDist = d; nearestTarget = { type: 'npc', ref: n }; }
+    }
+    for (const h of activeHerbs) {
+      h.group.rotation.y = Math.sin(t * 1.4 + h.phase) * 0.18;
+      h.group.position.y = h.baseY + Math.sin(t * 2.2 + h.phase) * 0.04;
+      const d = Math.hypot(player.position.x - h.x, player.position.z - h.z);
+      if (d < gatherReach && d < bestDist) { bestDist = d; nearestTarget = { type: 'herb', ref: h }; }
+    }
+
+    if (nearestTarget && !dialogueOpen && !bookOpen) {
+      interactPrompt.innerHTML = nearestTarget.type === 'npc'
+        ? `<kbd>E</kbd> Talk to ${nearestTarget.ref.name}`
+        : `<kbd>E</kbd> Gather ${nearestTarget.ref.species.name}`;
+      interactPrompt.classList.add('show');
+      actionLbl.textContent = nearestTarget.type === 'npc' ? 'Talk' : 'Pick';
+    } else {
+      interactPrompt.classList.remove('show');
+      actionLbl.textContent = 'Act';
+    }
+
+    // Particles & Bursts
+    const pArr = pGeo.attributes.position.array;
+    for (let i = 0; i < PARTICLE_COUNT; i++) pArr[i * 3 + 1] += Math.sin(t + i) * 0.008;
+    pGeo.attributes.position.needsUpdate = true;
+
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.mesh.position.x += b.vx; b.mesh.position.y += b.vy; b.mesh.position.z += b.vz;
+      b.vy -= 0.004; b.life -= 0.025; b.mesh.material.opacity = Math.max(0, b.life);
+      if (b.life <= 0) { scene.remove(b.mesh); bursts.splice(i, 1); }
+    }
+
+    drawMinimap();
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  applyThemeUI();
+  syncWards();
+  updateQuestTrackerUI();
+  animate();
+})();
+</script>
+</body>
+</html>
