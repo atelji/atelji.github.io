@@ -1,63 +1,624 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wishing Fountain — Whitewood</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Whispering Pond — Whitewood</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pond-page {
+      padding: 36px 0 110px;
+      min-height: calc(100vh - 76px);
+    }
+
+    /* Circular Pond Stage */
+    .pond-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .pond-rim {
+      position: relative;
+      width: min(88vw, 560px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      padding: 12px;
+      background: linear-gradient(145deg, #d9cbb0, #b8a382 55%, #8f7a5b);
+      box-shadow:
+        0 28px 65px rgba(18, 36, 38, 0.22),
+        inset 0 2px 6px rgba(255, 255, 255, 0.55);
+      transition: box-shadow 0.5s ease;
+    }
+
+    [data-theme="moonlit"] .pond-rim {
+      background: linear-gradient(145deg, #3a4f4a, #243835 55%, #122220);
+      box-shadow:
+        0 28px 75px rgba(0, 0, 0, 0.55),
+        0 0 40px rgba(232, 207, 160, 0.08);
+    }
+
+    .pond-basin {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      cursor: pointer;
+      background: radial-gradient(circle at 38% 32%, #4a939e 0%, #245c67 55%, #10323a 100%);
+      box-shadow: inset 0 16px 40px rgba(5, 20, 24, 0.55);
+    }
+
+    [data-theme="moonlit"] .pond-basin {
+      background: radial-gradient(circle at 38% 32%, #1d4a52 0%, #0d2a30 58%, #051418 100%);
+    }
+
+    #pondCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .pond-hint {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(16, 42, 46, 0.45);
+      backdrop-filter: blur(6px);
+      color: rgba(246, 236, 214, 0.9);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.95rem;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Title & Description BELOW the pond */
+    .pond-header {
+      text-align: center;
+      max-width: 560px;
+      margin: 34px auto 0;
+    }
+
+    .pond-header .section-title {
+      margin: 8px 0 10px;
+    }
+
+    .pond-header .section-subtitle {
+      margin-bottom: 22px;
+    }
+
+    .pond-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Wish Composer & Archive */
+    .wish-section {
+      max-width: 680px;
+      margin: 52px auto 0;
+    }
+
+    .wish-composer {
+      background: var(--bg-book-page);
+      border: 1px solid var(--border-book);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.06);
+      margin-bottom: 36px;
+    }
+
+    .wish-composer h2 {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .wish-composer .sub {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .wish-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-book);
+      background: var(--bg-ivory);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      line-height: 1.6;
+      resize: vertical;
+      margin-bottom: 14px;
+    }
+
+    .wish-textarea:focus,
+    .wish-input:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+    }
+
+    .wish-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .privacy-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-book);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-ivory);
+    }
+
+    .privacy-toggle button {
+      padding: 7px 16px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .privacy-toggle button.active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+    .password-row {
+      width: 100%;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .password-row.show {
+      display: block;
+    }
+
+    .wish-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-book);
+      background: var(--bg-ivory);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+    }
+
+    .wish-feedback {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--accent-gold);
+      min-height: 1.2em;
+    }
+
+    /* Floating Wishes List */
+    .wish-list-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .wish-list-head h3 {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 400;
+    }
+
+    .wish-list-head span {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .wish-cards {
+      display: grid;
+      gap: 14px;
+    }
+
+    .wish-card {
+      background: var(--bg-book-page);
+      border: 1px solid var(--border-book);
+      border-radius: 14px;
+      padding: 18px 20px;
+      transition: border-color 0.2s;
+    }
+
+    .wish-card:hover {
+      border-color: var(--accent-gold);
+    }
+
+    .wish-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .wish-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-book);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .wish-body {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .wish-locked {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .wish-locked input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-book);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .wish-empty {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--ink-muted);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+    }
+  </style>
 </head>
 <body>
-  <canvas id="gladeCanvas" aria-hidden="true"></canvas>
-  <header class="navbar">
+
+  <nav class="navbar">
     <div class="container nav-inner">
-      <a href="index.html" class="brand">Whitewood</a>
-      <nav class="nav-links">
+      <a href="index.html#map" class="brand">Whitewood</a>
+      <div class="nav-links">
         <a href="index.html#map">Map</a>
         <a href="mirror.html">Mirror</a>
         <a href="menagerie.html">Menagerie</a>
         <a href="herbarium.html">Herbarium</a>
-        <button id="themeToggle" class="theme-toggle-btn" type="button">🌙 Moonlit</button>
-      </nav>
+        <button type="button" id="themeToggle" class="theme-toggle-btn">🌙 Moonlit</button>
+      </div>
     </div>
-  </header>
+  </nav>
 
-  <main class="realm-page container">
-    <a href="index.html#map" class="back-link">← Back to the Clearing</a>
-    <div class="section-header">
-      <p class="eyebrow">Realm I</p>
-      <h1 class="section-title">The Wishing Fountain</h1>
-      <p class="section-subtitle">Click anywhere on the water to cast a ripple and receive a whisper.</p>
+  <main class="pond-page">
+    <div class="container">
+      <a href="index.html#map" class="back-link">← Back to the Clearing</a>
+
+      <!-- 1. Large Circular Interactive Pond -->
+      <section class="pond-stage">
+        <div class="pond-rim">
+          <div class="pond-basin" id="pondBasin">
+            <canvas id="pondCanvas"></canvas>
+            <div class="pond-hint" id="pondHint">Tap the water to send ripples</div>
+          </div>
+        </div>
+
+        <!-- 2. Name & Description at the Bottom -->
+        <div class="pond-header">
+          <p class="eyebrow">Realm I</p>
+          <h1 class="section-title">The Whispering Pond</h1>
+          <p class="section-subtitle">
+            Disturb the still water to watch the koi and lily pads drift, or release a wish onto the surface. Every wish lingers for three days before dissolving back into the pond.
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. Wish Composer & Active Wishes -->
+      <section class="wish-section">
+        <form class="wish-composer" id="wishForm">
+          <h2>Cast a Wish</h2>
+          <p class="sub">Write as much as your heart holds. Wishes fade naturally after 3 days.</p>
+
+          <textarea
+            id="wishText"
+            class="wish-textarea"
+            placeholder="Write your wish here..."
+            required
+          ></textarea>
+
+          <div class="wish-controls">
+            <div class="privacy-toggle" role="group" aria-label="Wish visibility">
+              <button type="button" id="btnPublic" class="active">Public</button>
+              <button type="button" id="btnPrivate">Private</button>
+            </div>
+
+            <button type="submit" class="btn-primary">Release into the Pond</button>
+          </div>
+
+          <div class="password-row" id="passwordRow">
+            <input
+              type="password"
+              id="wishPassword"
+              class="wish-input"
+              placeholder="Set a password to lock this private wish..."
+            >
+          </div>
+
+          <p class="wish-feedback" id="wishFeedback" aria-live="polite"></p>
+        </form>
+
+        <div class="wish-list-head">
+          <h3>Drifting Wishes</h3>
+          <span id="wishCount">0 active</span>
+        </div>
+        <div class="wish-cards" id="wishCards"></div>
+      </section>
     </div>
-
-    <div id="fountain" class="fountain-basin">Tap the water…</div>
-    <p id="wishText" class="wish-message"></p>
   </main>
 
-  <script src="glade.js"></script>
-  <script>
-    const wishes = [
-      "What grows quietly in the dark will bloom brightest by dawn.",
-      "Follow the lantern where the birch trees lean together.",
-      "A gentle detour often leads to the truest clearing.",
-      "Keep a pocket of stillness for the hours after midnight."
-    ];
-    const fountain = document.getElementById('fountain');
-    const wishText = document.getElementById('wishText');
+<script>
+/* ---- Theme Sync (matches index.html & other pages) ---- */
+let night = localStorage.getItem('whitewood-theme') === 'moonlit';
+const themeBtn = document.getElementById('themeToggle');
+function applyTheme() {
+  document.documentElement.dataset.theme = night ? 'moonlit' : 'daylight';
+  themeBtn.textContent = night ? '☀️ Daylight' : '🌙 Moonlit';
+}
+themeBtn.addEventListener('click', () => {
+  night = !night;
+  localStorage.setItem('whitewood-theme', night ? 'moonlit' : 'daylight');
+  applyTheme();
+});
+applyTheme();
 
-    fountain.addEventListener('click', (e) => {
-      const rect = fountain.getBoundingClientRect();
-      const ripple = document.createElement('span');
-      ripple.className = 'ripple';
-      ripple.style.width = ripple.style.height = '40px';
-      ripple.style.left = `${e.clientX - rect.left}px`;
-      ripple.style.top = `${e.clientY - rect.top}px`;
-      fountain.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 1600);
+/* ---- 3-Day Wish Storage & Password System ---- */
+const STORAGE_KEY = 'whitewood-whispering-pond-wishes';
+const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+const unlockedIds = new Set();
 
-      wishText.textContent = wishes[Math.floor(Math.random() * wishes.length)];
-      playChime();
-    });
-  </script>
-</body>
-</html>
+async function hashPassword(str) {
+  if (crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+function loadWishes() {
+  const now = Date.now();
+  let list = [];
+  try {
+    list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch { list = []; }
+  const fresh = list.filter((w) => w.expiresAt > now);
+  if (fresh.length !== list.length) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+  }
+  return fresh;
+}
+
+function saveWishes(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function timeLeft(expiresAt) {
+  const diff = Math.max(0, expiresAt - Date.now());
+  const hrs = Math.floor(diff / 3600000);
+  const days = Math.floor(hrs / 24);
+  const remHrs = hrs % 24;
+  if (days > 0) return `Fades in ${days}d ${remHrs}h`;
+  const mins = Math.max(1, Math.floor((diff % 3600000) / 60000));
+  return remHrs > 0 ? `Fades in ${remHrs}h ${mins}m` : `Fades in ${mins}m`;
+}
+
+/* ---- Form & Visibility Toggle ---- */
+let isPrivate = false;
+const btnPublic = document.getElementById('btnPublic');
+const btnPrivate = document.getElementById('btnPrivate');
+const passwordRow = document.getElementById('passwordRow');
+const wishPassword = document.getElementById('wishPassword');
+const wishText = document.getElementById('wishText');
+const wishFeedback = document.getElementById('wishFeedback');
+const wishCards = document.getElementById('wishCards');
+const wishCount = document.getElementById('wishCount');
+
+function setVisibility(priv) {
+  isPrivate = priv;
+  btnPublic.classList.toggle('active', !priv);
+  btnPrivate.classList.toggle('active', priv);
+  passwordRow.classList.toggle('show', priv);
+  wishPassword.required = priv;
+}
+btnPublic.addEventListener('click', () => setVisibility(false));
+btnPrivate.addEventListener('click', () => setVisibility(true));
+
+document.getElementById('wishForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = wishText.value.trim();
+  if (!text) return;
+
+  let passHash = null;
+  if (isPrivate) {
+    const pw = wishPassword.value.trim();
+    if (!pw) {
+      wishFeedback.textContent = 'Please enter a password for your private wish.';
+      return;
+    }
+    passHash = await hashPassword(pw);
+  }
+
+  const now = Date.now();
+  const wishes = loadWishes();
+  const newWish = {
+    id: 'w_' + now + '_' + Math.random().toString(36).slice(2, 7),
+    text,
+    isPrivate,
+    passHash,
+    createdAt: now,
+    expiresAt: now + THREE_DAYS_MS
+  };
+  wishes.unshift(newWish);
+  saveWishes(wishes);
+
+  wishText.value = '';
+  wishPassword.value = '';
+  wishFeedback.textContent = isPrivate
+    ? 'Your private wish has been sealed and released onto the pond.'
+    : 'Your wish is now drifting on the pond.';
+
+  dropWishLantern();
+  renderWishes();
+});
+
+function renderWishes() {
+  const wishes = loadWishes();
+  wishCount.textContent = `${wishes.length} ${wishes.length === 1 ? 'wish' : 'wishes'} active`;
+  wishCards.innerHTML = '';
+
+  if (wishes.length === 0) {
+    wishCards.innerHTML = '<p class="wish-empty">The pond is quiet. Be the first to leave a wish.</p>';
+    return;
+  }
+
+  wishes.forEach((w) => {
+    const card = document.createElement('article');
+    card.className = 'wish-card';
+
+    const meta = document.createElement('div');
+    meta.className = 'wish-card-meta';
+    meta.innerHTML = `
+      <span class="wish-badge">${w.isPrivate ? '🔒 Private' : '✨ Public'}</span>
+      <span>${timeLeft(w.expiresAt)}</span>
+    `;
+    card.appendChild(meta);
+
+    if (!w.isPrivate || unlockedIds.has(w.id)) {
+      const body = document.createElement('p');
+      body.className = 'wish-body';
+      body.textContent = w.text;
+      card.appendChild(body);
+    } else {
+      const lockWrap = document.createElement('div');
+      lockWrap.className = 'wish-locked';
+
+      const input = document.createElement('input');
+      input.type = 'password';
+      input.className = 'wish-input';
+      input.placeholder = 'Enter password to read this wish...';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-small';
+      btn.textContent = 'Unlock';
+
+      const err = document.createElement('span');
+      err.style.fontSize = '0.78rem';
+      err.style.color = '#c46a5a';
+
+      btn.addEventListener('click', async () => {
+        const entered = await hashPassword(input.value.trim());
+        if (entered === w.passHash) {
+          unlockedIds.add(w.id);
+          renderWishes();
+        } else {
+          err.textContent = 'Incorrect password.';
+        }
+      });
+
+      lockWrap.append(input, btn, err);
+      card.appendChild(lockWrap);
+    }
+
+    wishCards.appendChild(card);
+  });
+}
+
+renderWishes();
+setInterval(renderWishes, 60000);
+
+/* =========================================================
+   Interactive Circular Koi, Duck & Lily Pad Pond Canvas
+   ========================================================= */
+const canvas = document.getElementById('pondCanvas');
+const ctx = canvas.getContext('2d');
+const pondHint = document.getElementById('pondHint');
+const SIZE = 640;
+const CX = SIZE / 2, CY = SIZE / 2, R = SIZE / 2;
+canvas.width = SIZE;
+canvas.height = SIZE;
+
+const ripples = [];
+const lanterns = [];
+
+/* ---- Koi Fish ---- */
+const koiPalettes = [
+  { body: '#f26b3a', spot: '#fff7ed', fin: '#ffd2b8' },
+  { body: '#fff7ed', spot: '#d94826', fin: '#f5e1d3' },
+  { body: '#f4b942', spot: '#fff3d1', fin: '#ffe6a3' },
+  { body: '#e85d3f', spot: '#222629', fin: '#ffcab8' },
+  { body: '#fdf6ec', spot: '#e67e22', fin: '#f7e5d0' }
+];
+
+const kois = Array.from({ length: 6 }, (_, i) => {
+  const angle = (i / 6) * Math.PI * 2;
+  const dist = 85 + (i % 3) * 55;
+  return {
+    x: CX + Math.cos(angle) * dist,
+    y: CY + Math.sin(angle) * dist,
+    angle: angle + Math.PI / 2,
+    speed: 0.75 + Math.random() * 0.45,
+    baseSpeed: 0.75 + Math.random() * 0.45,
+    size: 11 + (i % 3) * 2.2,
+    turn: 0,
+    phase: i * 1.5,
+    palette: koiPalettes[i % koiPalettes.length]
+  };
+});
+
+/* ---- Ducks ---- */
+const ducks = [
+  { x: CX - 75, y: CY - 55, angle: 0.4, speed: 0.42, phase: 0, wakeTimer: 0 },
+  { x: CX + 90, y: CY + 45, angle: 3.5, speed: 0.36, phase: 2.2, wakeTimer: 0 }
+];
+
+/* ---- Interactive Lily Pads & Lotus Flowers ---- */
+const lilyPads = [
+  { x: 145, y: 175, r: 32, notch: 0.4, flower: '#f7c5d3', vx: 0, vy: 0, rot: 0 },
+  { x: 190, y: 145, r: 22, notch: 2.1, flower: null, vx: 0, vy: 0, rot: 0 },
+  { x: 485, y: 195, r: 36, notch: 3.6, flower: '#fff1d6', vx: 0, vy: 0, rot: 0 },
+  { x: 455, y: 245, r: 23, notch: 1.1, flower: null, vx: 0, vy: 0, rot: 0 },
+  { x: 155, y: 455, r: 34, notch: 5.0, flower: '#f9d4df', vx: 0, vy: 0, rot: 0 },
+  { x: 485, y: 450, r: 30, notch: 2.6, flower: null, vx: 0, vy: 0, rot: 0 },
+  { x: 435, y: 490, r: 21, notch: 0
