@@ -3,57 +3,200 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mirror of Reflections — Whitewood</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <canvas id="gladeCanvas" aria-hidden="true"></canvas>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand">Whitewood</a>
-      <nav class="nav-links">
-        <a href="index.html#map">Map</a>
-        <a href="fountain.html">Fountain</a>
-        <a href="menagerie.html">Menagerie</a>
-        <a href="herbarium.html">Herbarium</a>
-        <button id="themeToggle" class="theme-toggle-btn" type="button">🌙 Moonlit</button>
-      </nav>
-    </div>
-  </header>
+  <title>The Mirror of Reflections</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      /* Daylight Enchanted Garden */
+      --bg-sky-top: #74a98c;
+      --bg-sky-mid: #4d8a6f;
+      --bg-sky-bot: #2b5a46;
+      --sun-glow: rgba(246, 255, 224, 0.45);
+      --glass-tint: rgba(215, 240, 232, 0.16);
+      --glass-edge: rgba(255, 255, 255, 0.65);
+      --quote-color: #fffdf7;
+      --quote-glow: 0 0 12px rgba(255, 250, 225, 0.9), 0 0 26px rgba(173, 235, 210, 0.75), 0 2px 6px rgba(15, 38, 28, 0.85);
+      --pill-bg: rgba(245, 250, 244, 0.76);
+      --pill-border: rgba(255, 255, 255, 0.55);
+      --pill-ink: #1e382d;
+      --pill-active-bg: #264a3b;
+      --pill-active-ink: #f7faf6;
+      --frame-light: #f0f4f8;
+      --frame-mid: #a8b5c7;
+      --frame-dark: #4f5e73;
+      --gem-core: #c4d9ff;
+      --gem-deep: #5a79c4;
+      --flower-1: #f7c7d6;
+      --flower-2: #fff6dc;
+      --flower-3: #b8ccf5;
+      --leaf-1: #3b7355;
+      --leaf-2: #244d38;
+      --butterfly-glow: rgba(255, 255, 255, 0.95);
+    }
 
-  <main class="realm-page container">
-    <a href="index.html#map" class="back-link">← Back to the Clearing</a>
-    <div class="section-header">
-      <p class="eyebrow">Realm II</p>
-      <h1 class="section-title">The Mirror of Reflections</h1>
-      <p class="section-subtitle">Tap the glass to turn the chime and reveal a new reflection.</p>
-    </div>
+    [data-theme="moonlit"] {
+      /* Moonlit Night Enchanted Garden */
+      --bg-sky-top: #07191a;
+      --bg-sky-mid: #0c2c27;
+      --bg-sky-bot: #051412;
+      --sun-glow: rgba(176, 214, 255, 0.22);
+      --glass-tint: rgba(24, 48, 74, 0.34);
+      --glass-edge: rgba(196, 218, 255, 0.75);
+      --quote-color: #f4f7ff;
+      --quote-glow: 0 0 14px rgba(186, 216, 255, 0.95), 0 0 32px rgba(130, 175, 255, 0.75), 0 2px 8px rgba(4, 12, 22, 0.95);
+      --pill-bg: rgba(10, 32, 30, 0.72);
+      --pill-border: rgba(186, 216, 255, 0.32);
+      --pill-ink: #eaf2ff;
+      --pill-active-bg: #dbe7ff;
+      --pill-active-ink: #08181a;
+      --frame-light: #eef3ff;
+      --frame-mid: #8e9fb8;
+      --frame-dark: #2c3852;
+      --gem-core: #c5b8ff;
+      --gem-deep: #4e5db8;
+      --flower-1: #b89bbd;
+      --flower-2: #cdd9ee;
+      --flower-3: #6c80b8;
+      --leaf-1: #164034;
+      --leaf-2: #0a241d;
+      --butterfly-glow: rgba(226, 240, 255, 0.98);
+    }
 
-    <div class="mirror-frame">
-      <div id="mirror" class="mirror-glass">
-        <p id="mirrorQuote" class="mirror-quote">"You are both the wanderer and the lantern."</p>
-        <span class="eyebrow">Tap to reflect</span>
-      </div>
-    </div>
-  </main>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  <script src="glade.js"></script>
-  <script>
-    const quotes = [
-      "“You are both the wanderer and the lantern.”",
-      "“Softness is not fragility; even mist reshapes the mountain.”",
-      "“Every unfinished sketch holds a door waiting to open.”",
-      "“Listen to what stays quiet when the wind settles.”"
-    ];
-    const mirror = document.getElementById('mirror');
-    const quoteEl = document.getElementById('mirrorQuote');
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 50% 18%, var(--sun-glow) 0%, transparent 56%),
+        radial-gradient(ellipse at 20% 85%, rgba(76, 148, 108, 0.35), transparent 50%),
+        radial-gradient(ellipse at 82% 80%, rgba(56, 124, 92, 0.38), transparent 52%),
+        linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-mid) 52%, var(--bg-sky-bot) 100%);
+      color: var(--quote-color);
+      transition: background 0.8s ease;
+    }
 
-    mirror.addEventListener('click', () => {
-      quoteEl.textContent = quotes[Math.floor(Math.random() * quotes.length)];
-      playChime();
-    });
-  </script>
-</body>
-</html>
+    /* Ambient atmospheric light rays */
+    .light-rays {
+      position: fixed;
+      inset: -10%;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        conic-gradient(from 195deg at 50% -10%,
+          transparent 0deg,
+          rgba(255, 255, 240, 0.09) 12deg,
+          transparent 26deg,
+          rgba(210, 245, 235, 0.07) 40deg,
+          transparent 56deg);
+      filter: blur(8px);
+      animation: rayDrift 14s ease-in-out infinite alternate;
+    }
 
+    @keyframes rayDrift {
+      0% { transform: rotate(-3deg) scale(1); opacity: 0.75; }
+      100% { transform: rotate(3deg) scale(1.06); opacity: 1; }
+    }
+
+    /* Fullscreen Interactive Canvas (Stars, Butterflies, Cursor Shimmers) */
+    #magicCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Swaying Botanical Flowers Foreground */
+    .garden-floor {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: -8px;
+      height: 30vh;
+      min-height: 180px;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .garden-floor svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sway-slow {
+      transform-origin: bottom center;
+      animation: windSway 6.5s ease-in-out infinite alternate;
+    }
+    .sway-mid {
+      transform-origin: bottom center;
+      animation: windSway 4.8s ease-in-out infinite alternate-reverse;
+    }
+    .sway-fast {
+      transform-origin: bottom center;
+      animation: windSway 3.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes windSway {
+      0% { transform: rotate(-2.4deg) translateX(-3px); }
+      100% { transform: rotate(2.8deg) translateX(4px); }
+    }
+
+    /* Main Stage holding the Ornate Mirror */
+    .mirror-stage {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 96px;
+    }
+
+    /* Oversized Ornate Mirror Wrapper */
+    .ornate-mirror-wrap {
+      position: relative;
+      width: min(88vw, 540px);
+      height: min(78vh, 720px);
+      aspect-ratio: 3 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      filter: drop-shadow(0 28px 54px rgba(3, 15, 14, 0.55));
+      transition: transform 0.35s ease;
+    }
+
+    .ornate-mirror-wrap:hover {
+      transform: scale(1.012);
+    }
+
+    /* Inner Oval Glass (Camera Live Reflection) */
+    .mirror-glass-portal {
+      position: relative;
+      width: 66%;
+      height: 70%;
+      border-radius: 50%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.24), transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(16, 40, 48, 0.35), rgba(6, 18, 22, 0.72));
+      border: 2px solid var(--glass-edge);
+      box-shadow:
+        inset 0 0 42px rgba(196, 224, 255, 0.4),
+        inset 0 0 14px rgba(255, 255, 255
