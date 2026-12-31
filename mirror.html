@@ -7,58 +7,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
   <style>
     :root {
-      /* Daylight Enchanted Forest */
-      --sky-top: #7ab396;
-      --sky-mid: #4a8263;
-      --sky-bot: #1f4432;
-      --sun-glow: rgba(250, 255, 224, 0.42);
-      --trunk-dark: #3b2c23;
-      --trunk-mid: #574133;
-      --leaf-deep: #1e422c;
-      --leaf-mid: #2f6140;
-      --leaf-bright: #5c945c;
-      --frame-base: #9c8669;
-      --frame-light: #d1bfa0;
-      --frame-dark: #4f3f2c;
-      --vine: #283622;
-      --glass-sky-top: #5098b8;
-      --glass-sky-bot: #1d4e68;
-      --glass-water: #78d2e6;
+      /* Daylight mood filter over the painting */
+      --painting-filter: brightness(1.08) saturate(1.12) contrast(1.02) hue-rotate(-6deg);
+      --ambient-tint: radial-gradient(circle at 50% 25%, rgba(255, 250, 224, 0.22), rgba(20, 56, 42, 0.18) 70%);
       --quote-color: #fffef9;
-      --quote-glow: 0 0 12px rgba(255, 252, 225, 0.92), 0 0 28px rgba(168, 232, 210, 0.78), 0 2px 8px rgba(10, 28, 22, 0.9);
+      --quote-glow: 0 0 12px rgba(255, 252, 225, 0.95), 0 0 28px rgba(178, 236, 218, 0.8), 0 2px 10px rgba(8, 24, 20, 0.92);
       --pill-bg: rgba(245, 250, 244, 0.78);
-      --pill-border: rgba(255, 255, 255, 0.58);
+      --pill-border: rgba(255, 255, 255, 0.55);
       --pill-ink: #1e382d;
       --pill-active-bg: #264a3b;
       --pill-active-ink: #f7faf6;
     }
 
     [data-theme="moonlit"] {
-      /* Moonlit Night Enchanted Forest */
-      --sky-top: #0c1f24;
-      --sky-mid: #0a241f;
-      --sky-bot: #051210;
-      --sun-glow: rgba(168, 210, 255, 0.22);
-      --trunk-dark: #1c1512;
-      --trunk-mid: #2b211b;
-      --leaf-deep: #0b211a;
-      --leaf-mid: #14362a;
-      --leaf-bright: #285c45;
-      --frame-base: #6e5e4b;
-      --frame-light: #a8957a;
-      --frame-dark: #2c2319;
-      --vine: #141f12;
-      --glass-sky-top: #0d3a54;
-      --glass-sky-bot: #071f33;
-      --glass-water: #4fb3d9;
+      /* Moonlit Night mood filter over the painting */
+      --painting-filter: brightness(0.76) saturate(1.08) contrast(1.12) hue-rotate(8deg);
+      --ambient-tint: radial-gradient(circle at 50% 30%, rgba(128, 178, 255, 0.14), rgba(5, 14, 22, 0.45) 75%);
       --quote-color: #f4f8ff;
-      --quote-glow: 0 0 14px rgba(186, 220, 255, 0.95), 0 0 32px rgba(120, 175, 255, 0.78), 0 2px 8px rgba(4, 12, 22, 0.95);
-      --pill-bg: rgba(10, 32, 30, 0.74);
+      --quote-glow: 0 0 14px rgba(186, 220, 255, 0.96), 0 0 34px rgba(124, 172, 255, 0.82), 0 2px 10px rgba(4, 10, 20, 0.95);
+      --pill-bg: rgba(10, 26, 28, 0.76);
       --pill-border: rgba(186, 216, 255, 0.32);
       --pill-ink: #eaf2ff;
       --pill-active-bg: #dbe7ff;
@@ -69,122 +41,75 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      outline: none !important;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
+      background: #091514;
       font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 50% 18%, var(--sun-glow) 0%, transparent 58%),
-        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 50%, var(--sky-bot) 100%);
-      color: var(--quote-color);
-      transition: background 0.8s ease;
+      user-select: none;
     }
 
-    /* Full Forest Background SVG (Trees, Canopies, Bushes & Flowers) */
-    .forest-bg {
-      position: fixed;
+    /* Full-bleed stage locked to the painting */
+    .scene-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Exact untouched painting as the base layer */
+    .painting-bg {
+      position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      object-position: center 46%;
+      filter: var(--painting-filter);
+      transition: filter 0.8s ease;
+      pointer-events: none;
       z-index: 1;
-      pointer-events: none;
     }
 
-    .sway-slow {
-      transform-origin: bottom center;
-      animation: forestSway 7s ease-in-out infinite alternate;
-    }
-    .sway-mid {
-      transform-origin: bottom center;
-      animation: forestSway 5.2s ease-in-out infinite alternate-reverse;
-    }
-    .sway-fast {
-      transform-origin: bottom center;
-      animation: forestSway 4.1s ease-in-out infinite alternate;
-    }
-
-    @keyframes forestSway {
-      0% { transform: rotate(-1.8deg) translateX(-2px); }
-      100% { transform: rotate(2.1deg) translateX(3px); }
-    }
-
-    /* Interactive Butterflies, Fireflies & Cursor Shimmer Canvas */
-    #magicCanvas {
-      position: fixed;
+    /* Soft atmospheric daylight/moonlit lighting wash */
+    .ambient-wash {
+      position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 5;
+      background: var(--ambient-tint);
+      transition: background 0.8s ease;
       pointer-events: none;
+      z-index: 2;
     }
 
-    /* Main Stage holding the Oversized Mirror */
-    .mirror-stage {
+    /* Interactive Mirror Portal aligned over the painting's oval */
+    .mirror-portal {
       position: relative;
       z-index: 3;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px 16px 86px;
-    }
-
-    /* Large Organic Forest-Portal Mirror */
-    .portal-mirror {
-      position: relative;
-      width: min(92vw, 600px);
-      height: min(84vh, 770px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      filter: drop-shadow(0 28px 56px rgba(4, 14, 10, 0.65));
-      transition: transform 0.35s ease;
-    }
-
-    .portal-mirror:hover {
-      transform: scale(1.012);
-    }
-
-    /* Inner Oval Glass */
-    .mirror-glass {
-      position: relative;
-      width: 68%;
-      height: 76%;
+      width: min(56vw, 480px);
+      height: min(68vh, 620px);
+      margin-top: -3vh;
       border-radius: 50%;
       overflow: hidden;
-      background: linear-gradient(180deg, var(--glass-sky-top) 0%, var(--glass-sky-bot) 60%, #0d2b2e 100%);
-      box-shadow: inset 0 0 42px rgba(8, 22, 26, 0.55), inset 0 0 18px rgba(190, 232, 255, 0.35);
-      z-index: 2;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 32px 26px;
+      padding: 28px;
+      /* Soft inner feather so it blends into the painted bark frame */
+      box-shadow: inset 0 0 36px rgba(10, 22, 24, 0.45);
     }
 
-    /* Nature Waterfall Fallback Background (Always visible when camera is off) */
-    .nature-fallback {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .nature-fallback svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* Live Mirrored Camera Video (Fades in only when active) */
+    /* Live Mirrored Camera (only fades in when real frames are streaming) */
     #mirrorCamera {
       position: absolute;
       inset: 0;
@@ -193,34 +118,35 @@
       object-fit: cover;
       transform: scaleX(-1);
       opacity: 0;
-      transition: opacity 0.6s ease;
-      z-index: 1;
+      transition: opacity 0.7s ease;
       pointer-events: none;
+      z-index: 1;
     }
 
-    #mirrorCamera.active {
-      opacity: 0.94;
+    #mirrorCamera.live {
+      opacity: 0.88;
     }
 
-    /* Soft Glass Sheen */
-    .glass-veil {
+    /* Subtle reflective glass sheen */
+    .glass-sheen {
       position: absolute;
       inset: 0;
       z-index: 2;
       pointer-events: none;
-      background:
-        linear-gradient(132deg,
-          transparent 18%,
-          rgba(255, 255, 255, 0.14) 28%,
-          rgba(255, 255, 255, 0.03) 38%,
-          transparent 50%);
+      background: linear-gradient(
+        130deg,
+        transparent 18%,
+        rgba(255, 255, 255, 0.12) 28%,
+        rgba(255, 255, 255, 0.02) 38%,
+        transparent 52%
+      );
     }
 
     /* Glowing Reflection Quote */
-    .reflection-text-wrap {
+    .reflection-text {
       position: relative;
       z-index: 3;
-      max-width: 88%;
+      max-width: 86%;
       pointer-events: none;
     }
 
@@ -228,7 +154,7 @@
       font-family: "Cormorant Garamond", Georgia, serif;
       font-style: italic;
       font-weight: 500;
-      font-size: clamp(1.45rem, 2.7vw, 2.15rem);
+      font-size: clamp(1.4rem, 2.5vw, 2.1rem);
       line-height: 1.35;
       color: var(--quote-color);
       text-shadow: var(--quote-glow);
@@ -237,18 +163,18 @@
     }
 
     .mirror-hint {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--quote-color);
       opacity: 0.88;
-      text-shadow: 0 0 10px rgba(210, 232, 255, 0.85), 0 1px 4px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 0 10px rgba(210, 232, 255, 0.85), 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
-    /* Organic Bark, Vine & Blossom Frame SVG */
-    .wood-frame-svg {
-      position: absolute;
+    /* Generative Python-Style Botanical Code Plants, Butterflies & Fireflies Canvas */
+    #botanicalCanvas {
+      position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
@@ -272,7 +198,7 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--pill-border);
-      box-shadow: 0 12px 32px rgba(4, 20, 18, 0.35);
+      box-shadow: 0 12px 32px rgba(4, 16, 16, 0.42);
       max-width: 94vw;
       transition: background 0.6s ease, border-color 0.6s ease;
     }
@@ -290,7 +216,7 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s ease;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     .floating-nav-bubble a:hover,
@@ -312,15 +238,10 @@
       font-weight: 600;
     }
 
-    @media (max-width: 560px) {
-      .portal-mirror {
-        width: 96vw;
-        height: 76vh;
-      }
-      .mirror-glass {
-        width: 72%;
-        height: 76%;
-        padding: 20px;
+    @media (max-width: 640px) {
+      .mirror-portal {
+        width: 68vw;
+        height: 54vh;
       }
       .floating-nav-bubble a,
       .floating-nav-bubble button {
@@ -332,199 +253,29 @@
 </head>
 <body>
 
-  <!-- Dense Enchanted Forest Background (Trees, Leafy Canopies & Woodland Flowers) -->
-  <svg class="forest-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <!-- Far misty forest silhouettes -->
-    <g opacity="0.45" fill="var(--leaf-deep)">
-      <path d="M0,900 L0,420 Q120,340 240,410 T480,390 T720,430 T960,380 T1200,410 T1440,360 L1440,900 Z" />
-    </g>
+  <main class="scene-stage">
+    <!-- Your Exact Forest Mirror Painting -->
+    <img
+      src="assets/mirror-forest.jpg"
+      alt="Enchanted forest mirror portal surrounded by woodland flowers"
+      class="painting-bg"
+      draggable="false"
+    />
+    <div class="ambient-wash" aria-hidden="true"></div>
 
-    <!-- Left towering gnarled trees -->
-    <g>
-      <path d="M0,900 L0,0 L120,0 Q135,280 185,540 Q210,720 265,900 Z" fill="var(--trunk-dark)" />
-      <path d="M180,900 Q175,610 155,340 Q140,180 95,0 L155,0 Q195,210 218,460 Q245,680 300,900 Z" fill="var(--trunk-mid)" />
-      <path d="M155,340 Q270,220 400,150 Q285,250 180,410 Z" fill="var(--trunk-dark)" />
-      <path d="M130,210 Q280,100 480,40 Q320,130 145,270 Z" fill="var(--trunk-mid)" />
-    </g>
-
-    <!-- Right towering gnarled trees -->
-    <g>
-      <path d="M1440,900 L1440,0 L1320,0 Q1305,280 1255,540 Q1230,720 1175,900 Z" fill="var(--trunk-dark)" />
-      <path d="M1260,900 Q1265,610 1285,340 Q1300,180 1345,0 L1285,0 Q1245,210 1222,460 Q1195,680 1140,900 Z" fill="var(--trunk-mid)" />
-      <path d="M1285,340 Q1170,220 1040,150 Q1155,250 1260,410 Z" fill="var(--trunk-dark)" />
-      <path d="M1310,210 Q1160,100 960,40 Q1120,130 1295,270 Z" fill="var(--trunk-mid)" />
-    </g>
-
-    <!-- Overhead Canopy Foliage -->
-    <g class="sway-slow">
-      <circle cx="90" cy="60" r="140" fill="var(--leaf-deep)" />
-      <circle cx="260" cy="40" r="120" fill="var(--leaf-mid)" />
-      <circle cx="420" cy="20" r="95" fill="var(--leaf-bright)" opacity="0.72" />
-      <circle cx="1350" cy="60" r="145" fill="var(--leaf-deep)" />
-      <circle cx="1180" cy="45" r="125" fill="var(--leaf-mid)" />
-      <circle cx="1010" cy="20" r="95" fill="var(--leaf-bright)" opacity="0.72" />
-    </g>
-
-    <!-- Lush Left & Right Flower Bushes -->
-    <g class="sway-mid">
-      <!-- Left bush base -->
-      <ellipse cx="140" cy="790" rx="220" ry="150" fill="var(--leaf-deep)" />
-      <ellipse cx="260" cy="830" rx="180" ry="120" fill="var(--leaf-mid)" />
-      <!-- Left woodland flowers (purple, blue, coral, pink, gold) -->
-      <circle cx="70" cy="690" r="16" fill="#9a64c7" /><circle cx="96" cy="712" r="12" fill="#b480db" />
-      <circle cx="120" cy="670" r="13" fill="#6b8be0" /><circle cx="156" cy="705" r="15" fill="#8b55b8" />
-      <circle cx="195" cy="745" r="14" fill="#d96fa1" /><circle cx="230" cy="775" r="16" fill="#f08b65" />
-      <circle cx="105" cy="765" r="14" fill="#f2d16b" /><circle cx="170" cy="790" r="12" fill="#c79cf0" />
-      <circle cx="275" cy="805" r="13" fill="#e67399" /><circle cx="310" cy="830" r="11" fill="#82a7eb" />
-    </g>
-
-    <g class="sway-fast">
-      <!-- Right bush base -->
-      <ellipse cx="1300" cy="790" rx="220" ry="150" fill="var(--leaf-deep)" />
-      <ellipse cx="1180" cy="830" rx="180" ry="120" fill="var(--leaf-mid)" />
-      <!-- Right woodland flowers -->
-      <circle cx="1360" cy="685" r="16" fill="#8b55b8" /><circle cx="1330" cy="710" r="13" fill="#b480db" />
-      <circle cx="1290" cy="675" r="14" fill="#5e87de" /><circle cx="1250" cy="720" r="15" fill="#d96fa1" />
-      <circle cx="1210" cy="755" r="15" fill="#f08b65" /><circle cx="1165" cy="790" r="14" fill="#e67399" />
-      <circle cx="1315" cy="770" r="13" fill="#f2d16b" /><circle cx="1235" cy="805" r="12" fill="#a277d6" />
-      <circle cx="1125" cy="825" r="12" fill="#82a7eb" /><circle cx="1380" cy="790" r="11" fill="#f09bb4" />
-    </g>
-  </svg>
-
-  <!-- Center Stage: Oversized Bark & Blossom Oval Mirror -->
-  <main class="mirror-stage">
-    <div id="mirror" class="portal-mirror" role="button" tabindex="0" aria-label="Tap the mirror to reveal a new reflection">
-      <!-- Inner Oval Glass -->
-      <div class="mirror-glass">
-        <!-- Illustrated Nature Waterfall Scene (shown cleanly when camera is off) -->
-        <div class="nature-fallback" aria-hidden="true">
-          <svg viewBox="0 0 400 540" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id="innerSky" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="var(--glass-sky-top)" />
-                <stop offset="100%" stop-color="var(--glass-sky-bot)" />
-              </linearGradient>
-              <linearGradient id="waterfallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#eafaff" />
-                <stop offset="50%" stop-color="var(--glass-water)" />
-                <stop offset="100%" stop-color="#d4f6ff" />
-              </linearGradient>
-            </defs>
-
-            <!-- Sky -->
-            <rect width="400" height="540" fill="url(#innerSky)" />
-
-            <!-- Soft glowing moon & clouds -->
-            <circle cx="165" cy="115" r="34" fill="#eef9ff" opacity="0.88" />
-            <circle cx="165" cy="115" r="52" fill="#bde8ff" opacity="0.22" />
-            <ellipse cx="220" cy="160" rx="115" ry="26" fill="#d9f0fa" opacity="0.32" />
-            <ellipse cx="140" cy="195" rx="95" ry="22" fill="#d9f0fa" opacity="0.26" />
-
-            <!-- Twinkling stars inside the mirror sky -->
-            <circle cx="240" cy="70" r="2.2" fill="#ffffff" />
-            <circle cx="105" cy="88" r="1.8" fill="#ffffff" />
-            <circle cx="290" cy="128" r="2" fill="#e2f7ff" />
-            <circle cx="205" cy="52" r="2.8" fill="#ffffff" />
-
-            <!-- Distant Cliffs -->
-            <path d="M0,340 L0,255 Q90,265 160,305 L240,305 Q310,235 400,205 L400,340 Z" fill="#1b3036" />
-            <path d="M0,360 L0,300 Q110,310 180,345 L220,345 Q310,295 400,285 L400,360 Z" fill="#253f3d" />
-
-            <!-- Calm Upper Pond -->
-            <ellipse cx="200" cy="340" rx="150" ry="18" fill="#4aa7c2" opacity="0.7" />
-
-            <!-- Cascading Waterfall -->
-            <rect x="182" y="340" width="36" height="92" rx="6" fill="url(#waterfallGrad)" />
-            <ellipse cx="200" cy="434" rx="88" ry="18" fill="#c7f2ff" opacity="0.75" />
-            <ellipse cx="200" cy="444" rx="135" ry="28" fill="#4aa7c2" opacity="0.55" />
-
-            <!-- Lower Woodland Stream & Banks -->
-            <path d="M0,540 L0,395 Q95,415 140,460 L0,540 Z" fill="#193326" />
-            <path d="M400,540 L400,395 Q305,415 260,460 L400,540 Z" fill="#193326" />
-            <path d="M120,455 Q200,485 280,455 L340,540 L60,540 Z" fill="#2b84a8" opacity="0.78" />
-            <path d="M148,470 Q200,486 252,470" stroke="#e0faff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.75"/>
-          </svg>
-        </div>
-
-        <!-- Live Mirrored Camera Video (no capture/record controls) -->
-        <video id="mirrorCamera" autoplay playsinline muted></video>
-        <div class="glass-veil"></div>
-
-        <!-- Glowing Reflection Quote -->
-        <div class="reflection-text-wrap">
-          <p id="mirrorQuote" class="mirror-quote">“You are both the wanderer and the lantern.”</p>
-          <span class="mirror-hint">Tap glass to reflect</span>
-        </div>
+    <!-- Interactive Mirror Glass Portal -->
+    <div id="mirror" class="mirror-portal" role="button" aria-label="Tap the mirror to reveal a new reflection">
+      <video id="mirrorCamera" autoplay playsinline muted></video>
+      <div class="glass-sheen"></div>
+      <div class="reflection-text">
+        <p id="mirrorQuote" class="mirror-quote">“You are both the wanderer and the lantern.”</p>
+        <span class="mirror-hint">Tap glass to reflect</span>
       </div>
-
-      <!-- Organic Cracked Wood, Vine & Woodland Blossom Frame -->
-      <svg class="wood-frame-svg" viewBox="0 0 600 770" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="barkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="var(--frame-light)" />
-            <stop offset="48%" stop-color="var(--frame-base)" />
-            <stop offset="100%" stop-color="var(--frame-dark)" />
-          </linearGradient>
-        </defs>
-
-        <!-- Thick weathered wooden oval ring -->
-        <ellipse cx="300" cy="385" rx="224" ry="312" stroke="var(--frame-dark)" stroke-width="34" />
-        <ellipse cx="300" cy="385" rx="224" ry="312" stroke="url(#barkGrad)" stroke-width="26" />
-        <ellipse cx="300" cy="385" rx="210" ry="298" stroke="var(--frame-dark)" stroke-width="2.5" opacity="0.7" />
-        <ellipse cx="300" cy="385" rx="236" ry="324" stroke="var(--frame-dark)" stroke-width="2" opacity="0.55" />
-
-        <!-- Subtle wood bark grain lines & cracks -->
-        <g stroke="var(--frame-dark)" stroke-width="1.6" stroke-linecap="round" opacity="0.65">
-          <path d="M180,105 L192,132 M250,74 L256,98 M340,76 L332,102 M415,108 L402,130" />
-          <path d="M90,260 L114,274 M78,385 L104,385 M92,510 L118,496" />
-          <path d="M510,260 L486,274 M522,385 L496,385 M508,510 L482,496" />
-          <path d="M190,665 L202,642 M300,698 L300,672 M412,665 L400,642" />
-        </g>
-
-        <!-- Twisting Dark Vines Hugging the Frame -->
-        <g stroke="var(--vine)" stroke-width="4.5" fill="none" stroke-linecap="round">
-          <path d="M135,580 Q95,480 96,385 Q98,270 148,185 Q185,120 265,92" />
-          <path d="M465,580 Q505,480 504,385 Q502,270 452,185 Q415,120 335,92" />
-          <path d="M110,490 Q70,460 66,410" stroke-width="3" />
-          <path d="M490,490 Q530,460 534,410" stroke-width="3" />
-        </g>
-
-        <!-- Mossy Leaves along Vines -->
-        <g fill="var(--leaf-bright)" opacity="0.9">
-          <ellipse cx="118" cy="240" rx="10" ry="5" transform="rotate(-35 118 240)" />
-          <ellipse cx="145" cy="175" rx="9" ry="4.5" transform="rotate(-50 145 175)" />
-          <ellipse cx="220" cy="108" rx="9" ry="4" transform="rotate(-15 220 108)" />
-          <ellipse cx="482" cy="240" rx="10" ry="5" transform="rotate(35 482 240)" />
-          <ellipse cx="455" cy="175" rx="9" ry="4.5" transform="rotate(50 455 175)" />
-          <ellipse cx="380" cy="108" rx="9" ry="4" transform="rotate(15 380 108)" />
-        </g>
-
-        <!-- Lush Floral Clusters Embracing Lower Sides of the Frame -->
-        <g>
-          <!-- Left Flower Cluster -->
-          <circle cx="96" cy="480" r="14" fill="#9a64c7" />
-          <circle cx="112" cy="512" r="13" fill="#6b8be0" />
-          <circle cx="102" cy="545" r="15" fill="#b480db" />
-          <circle cx="132" cy="568" r="14" fill="#d96fa1" />
-          <circle cx="118" cy="602" r="16" fill="#f08b65" />
-          <circle cx="160" cy="618" r="13" fill="#f2d16b" />
-          <circle cx="146" cy="645" r="11" fill="#8b55b8" />
-
-          <!-- Right Flower Cluster -->
-          <circle cx="504" cy="480" r="14" fill="#8b55b8" />
-          <circle cx="488" cy="512" r="13" fill="#5e87de" />
-          <circle cx="498" cy="545" r="15" fill="#b480db" />
-          <circle cx="468" cy="568" r="14" fill="#d96fa1" />
-          <circle cx="482" cy="602" r="16" fill="#f08b65" />
-          <circle cx="440" cy="618" r="13" fill="#f2d16b" />
-          <circle cx="454" cy="645" r="11" fill="#9a64c7" />
-        </g>
-      </svg>
     </div>
   </main>
 
-  <!-- Interactive Glowing White Butterflies, Fireflies & Cursor Shimmers -->
-  <canvas id="magicCanvas" aria-hidden="true"></canvas>
+  <!-- Generative Code-Woven Wisteria, Swaying Grass, Butterflies & Fireflies -->
+  <canvas id="botanicalCanvas" aria-hidden="true"></canvas>
 
   <!-- Floating Bottom Bubble Navigation -->
   <nav class="floating-nav-bubble" aria-label="Realms">
@@ -537,7 +288,7 @@
 
   <script>
     /* =====================================================================
-       1. MOONLIT / DAYLIGHT THEME (Shared via localStorage)
+       1. MOONLIT / DAYLIGHT THEME
        ===================================================================== */
     const themeToggle = document.getElementById('themeToggle');
     let isMoonlit = localStorage.getItem('whitewood-theme') === 'moonlit';
@@ -563,21 +314,19 @@
     function playChime(baseFreq = null) {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-
       const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
       const now = audioCtx.currentTime;
       const notes = baseFreq ? [baseFreq] : [
         scale[Math.floor(Math.random() * scale.length)],
         scale[Math.floor(Math.random() * scale.length)]
       ];
-
       notes.forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, now + i * 0.14);
         gain.gain.setValueAtTime(0.0001, now + i * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.05, now + i * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.048, now + i * 0.14 + 0.03);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 1.8);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -587,7 +336,7 @@
     }
 
     /* =====================================================================
-       3. LIVE MIRROR CAMERA (Shows waterfall nature scene seamlessly when off)
+       3. LIVE MIRROR CAMERA (Auto-hides if off/blank so painted waterfall shows)
        ===================================================================== */
     const videoEl = document.getElementById('mirrorCamera');
     async function startMirrorCamera() {
@@ -598,11 +347,15 @@
           audio: false
         });
         videoEl.srcObject = stream;
-        videoEl.onloadedmetadata = () => {
-          videoEl.classList.add('active');
+        videoEl.onloadeddata = () => {
+          // Only reveal camera if the stream is actually active and has dimensions
+          const track = stream.getVideoTracks()[0];
+          if (track && track.readyState === 'live' && videoEl.videoWidth > 0) {
+            videoEl.classList.add('live');
+          }
         };
       } catch (err) {
-        // Silently keep the enchanted waterfall nature background visible
+        // Keep the painted waterfall nature scene visible cleanly
       }
     }
     startMirrorCamera();
@@ -621,7 +374,7 @@
     const quoteEl = document.getElementById('mirrorQuote');
     let qIdx = 0;
 
-    function nextReflection() {
+    mirror.addEventListener('click', () => {
       quoteEl.style.opacity = '0';
       quoteEl.style.transform = 'translateY(6px)';
       playChime();
@@ -631,169 +384,262 @@
         quoteEl.style.opacity = '1';
         quoteEl.style.transform = 'translateY(0)';
       }, 240);
-    }
-    mirror.addEventListener('click', nextReflection);
-    mirror.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        nextReflection();
-      }
     });
 
     /* =====================================================================
-       5. NATURAL CURVED-FLIGHT BUTTERFLIES, FIREFLIES & CURSOR SHIMMERS
+       5. PORTED PYTHON BOTANICAL CODE ENGINE (wisteria.py & cherry.py)
+          - Traveling wind field: wind(x, t)
+          - 14-node hanging code-woven Wisteria Racemes (LILAC, VIOLET, ROSE, HONEY)
+          - Wind-bending Meadow Grass Blades woven from code characters
+          - Natural target-seeking Glowing White Butterflies & Golden Fireflies
        ===================================================================== */
-    const canvas = document.getElementById('magicCanvas');
+    const canvas = document.getElementById('botanicalCanvas');
     const ctx = canvas.getContext('2d');
-    let W = 0, H = 0;
+    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
     const pointer = { x: -999, y: -999 };
 
-    function resize() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
+    // Python code tokens used to weave the plants (matching wisteria.py / bloom)
+    const CODE_CHARS = "def bloom(t): sway(wind)*sin(w)+petal{lilac,moss,gold}♥*·~";
+
+    // Palette directly from wisteria.py
+    const PALETTE = {
+      lilac: [194, 148, 255],
+      violet: [110, 62, 218],
+      rose: [214, 118, 236],
+      honey: [255, 206, 110],
+      mossDay: [88, 178, 112],
+      mossNight: [46, 138, 96]
+    };
+
+    function lerpCol(a, b, k) {
+      return `rgb(${Math.round(a[0] + (b[0] - a[0]) * k)},${Math.round(a[1] + (b[1] - a[1]) * k)},${Math.round(a[2] + (b[2] - a[2]) * k)})`;
     }
-    resize();
-    window.addEventListener('resize', resize);
 
-    // Floating forest fireflies / pollen motes
-    const motes = Array.from({ length: 58 }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      r: Math.random() * 1.9 + 0.8,
-      vx: (Math.random() - 0.5) * 0.22,
-      vy: (Math.random() - 0.5) * 0.18 - 0.05,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.015 + Math.random() * 0.025
-    }));
+    // Ported from wisteria.py: traveling wind gusts from left to right
+    function windField(xNorm, t) {
+      const gust = 1 + 0.30 * Math.sin(1.8 * t - 3.2 * xNorm) + 0.16 * Math.sin(3.1 * t - 4.6 * xNorm + 1);
+      return 0.18 * Math.sin(0.9 * t - 2.1 * xNorm) + 0.22 * gust;
+    }
 
-    // Natural target-seeking glowing white butterflies
-    function newTarget() {
+    // Hanging Wisteria Racemes positioned along left & right upper canopy
+    const racemes = [];
+    function initRacemes() {
+      racemes.length = 0;
+      const anchors = [
+        0.04, 0.08, 0.13, 0.18, 0.23, 0.28,
+        0.72, 0.77, 0.82, 0.87, 0.92, 0.96
+      ];
+      anchors.forEach((ax, idx) => {
+        const nodes = 14;
+        const chars = Array.from({ length: nodes * 2 }, (_, i) =>
+          CODE_CHARS[(idx * 7 + i * 3) % CODE_CHARS.length]
+        );
+        racemes.push({
+          xNorm: ax + (Math.random() - 0.5) * 0.025,
+          yNorm: -0.02 + Math.random() * 0.06,
+          length: 135 + Math.random() * 145,
+          nodes,
+          phase: Math.random() * Math.PI * 2,
+          tint: Math.random(),
+          chars
+        });
+      });
+    }
+
+    // Swaying Meadow Grass Blades along bottom left & right foreground
+    const grassBlades = [];
+    function initGrass() {
+      grassBlades.length = 0;
+      for (let i = 0; i < 64; i++) {
+        // Concentrate on left & right sides so bottom nav stays clean
+        const side = i % 2 === 0;
+        const xNorm = side ? Math.random() * 0.36 : 0.64 + Math.random() * 0.36;
+        grassBlades.push({
+          xNorm,
+          height: 65 + Math.random() * 115,
+          lean: (Math.random() - 0.5) * 0.5,
+          tone: 0.65 + Math.random() * 0.55,
+          segs: 7,
+          charOffset: Math.floor(Math.random() * CODE_CHARS.length)
+        });
+      }
+    }
+
+    // Natural curved-flight glowing white butterflies
+    function randomTarget() {
       return {
         tx: Math.random() * W * 0.9 + W * 0.05,
         ty: Math.random() * H * 0.78 + H * 0.06
       };
     }
 
-    const butterflies = Array.from({ length: 14 }, (_, i) => {
-      const t = newTarget();
-      return {
-        x: Math.random() * W,
-        y: Math.random() * H * 0.8,
-        vx: 0,
-        vy: 0,
-        tx: t.tx,
-        ty: t.ty,
-        turnTimer: 80 + Math.random() * 140,
-        bobPhase: Math.random() * Math.PI * 2,
-        wingPhase: Math.random() * Math.PI * 2,
-        wingSpeed: 0.14 + Math.random() * 0.07,
-        size: 11 + (i % 3) * 4,
-        boost: 0
-      };
-    });
+    const butterflies = [];
+    function initButterflies() {
+      butterflies.length = 0;
+      for (let i = 0; i < 12; i++) {
+        const tg = randomTarget();
+        butterflies.push({
+          x: Math.random() * W,
+          y: Math.random() * H * 0.8,
+          vx: 0, vy: 0,
+          tx: tg.tx, ty: tg.ty,
+          turnTimer: 90 + Math.random() * 150,
+          bobPhase: Math.random() * Math.PI * 2,
+          wingPhase: Math.random() * Math.PI * 2,
+          wingSpeed: 0.14 + Math.random() * 0.06,
+          size: 11 + (i % 3) * 4,
+          boost: 0
+        });
+      }
+    }
 
-    const shimmers = [];
+    // Golden code fireflies (inspired by wisteria.py Fireflies)
+    const fireflies = Array.from({ length: 42 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.00025,
+      vy: -0.0001 - Math.random() * 0.0002,
+      phase: Math.random() * Math.PI * 2,
+      char: Math.random() > 0.4 ? '·' : '♥'
+    }));
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initRacemes();
+      initGrass();
+      if (butterflies.length === 0) initButterflies();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
     window.addEventListener('pointermove', (e) => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
-      for (let i = 0; i < 2; i++) {
-        shimmers.push({
-          x: e.clientX + (Math.random() - 0.5) * 14,
-          y: e.clientY + (Math.random() - 0.5) * 14,
-          vx: (Math.random() - 0.5) * 0.7,
-          vy: -0.4 - Math.random() * 0.8,
-          size: Math.random() * 3.5 + 1.6,
-          alpha: 1,
-          decay: 0.02 + Math.random() * 0.018
-        });
-      }
     });
 
     function drawButterfly(b) {
-      // Natural graceful wingbeat (slightly pauses at full open)
-      const rawFlap = Math.sin(b.wingPhase);
-      const wingScale = 0.22 + Math.abs(rawFlap) * 0.78;
-      // Gently bank in direction of flight
+      const wingScale = 0.22 + Math.abs(Math.sin(b.wingPhase)) * 0.78;
       const angle = Math.atan2(b.vy, b.vx) * 0.4 + Math.sin(b.bobPhase) * 0.08;
 
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.rotate(angle);
 
-      const glow = isMoonlit ? 'rgba(218, 238, 255, 0.96)' : 'rgba(255, 255, 248, 0.96)';
-      ctx.shadowBlur = 18 + b.boost * 20;
+      const glow = isMoonlit ? 'rgba(222, 240, 255, 0.96)' : 'rgba(255, 255, 248, 0.96)';
+      ctx.shadowBlur = 18 + b.boost * 18;
       ctx.shadowColor = glow;
       ctx.fillStyle = glow;
 
-      // Left upper & lower wings
-      ctx.save();
-      ctx.scale(wingScale, 1);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(-b.size * 1.15, -b.size * 1.25, -b.size * 1.75, b.size * 0.1, 0, b.size * 0.25);
-      ctx.bezierCurveTo(-b.size * 1.25, b.size * 0.4, -b.size * 0.75, b.size * 1.2, 0, b.size * 0.25);
-      ctx.fill();
-      ctx.restore();
-
-      // Right upper & lower wings
-      ctx.save();
-      ctx.scale(wingScale, 1);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(b.size * 1.15, -b.size * 1.25, b.size * 1.75, b.size * 0.1, 0, b.size * 0.25);
-      ctx.bezierCurveTo(b.size * 1.25, b.size * 0.4, b.size * 0.75, b.size * 1.2, 0, b.size * 0.25);
-      ctx.fill();
-      ctx.restore();
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.scale(dir * wingScale, 1);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(b.size * 1.15, -b.size * 1.25, b.size * 1.75, b.size * 0.1, 0, b.size * 0.25);
+        ctx.bezierCurveTo(b.size * 1.25, b.size * 0.4, b.size * 0.75, b.size * 1.2, 0, b.size * 0.25);
+        ctx.fill();
+        ctx.restore();
+      }
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.ellipse(0, 0, 1.5, b.size * 0.42, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    function drawSparkle(x, y, size, color, alpha) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.translate(x, y);
-      ctx.beginPath();
-      ctx.moveTo(0, -size);
-      ctx.quadraticCurveTo(0, 0, size, 0);
-      ctx.quadraticCurveTo(0, 0, 0, size);
-      ctx.quadraticCurveTo(0, 0, -size, 0);
-      ctx.quadraticCurveTo(0, 0, 0, -size);
+      ctx.ellipse(0, 0, 1.4, b.size * 0.4, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
+    let t = 0;
     function animate() {
+      t += 0.016;
       ctx.clearRect(0, 0, W, H);
-      const moteColor = isMoonlit ? '#d8eaff' : '#fff8d4';
-      const shimmerColor = isMoonlit ? '#cde0ff' : '#fff4c8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
 
-      // Soft forest fireflies / pollen motes
-      motes.forEach((m) => {
-        m.x += m.vx;
-        m.y += m.vy;
-        m.phase += m.speed;
-        if (m.x < 0) m.x = W;
-        if (m.x > W) m.x = 0;
-        if (m.y < 0) m.y = H;
-        if (m.y > H) m.y = 0;
+      // 1. Draw Code-Woven Hanging Wisteria Racemes (wisteria.py style)
+      racemes.forEach((r) => {
+        let px = r.xNorm * W;
+        let py = r.yNorm * H;
+        const step = r.length / r.nodes;
+        const baseWind = windField(r.xNorm, t);
+
+        for (let k = 0; k < r.nodes; k++) {
+          const frac = k / r.nodes;
+          // Free end lifts & swings more in the wind
+          const push = baseWind * (0.45 + 1.0 * frac) + 0.14 * Math.sin(2.4 * t - 4 * frac + r.phase);
+          const dx = push * step * 0.85;
+          const dy = step * Math.sqrt(Math.max(0.25, 1 - Math.min(0.65, push * push * 0.35)));
+          px += dx;
+          py += dy;
+
+          // Taper flower width from top to bud tip
+          const spread = (1.15 - 0.82 * Math.pow(frac, 1.25)) * 13;
+          const fontSize = Math.max(9, Math.round(14 - frac * 5));
+          ctx.font = `500 ${fontSize}px "JetBrains Mono", monospace`;
+
+          const baseCol = lerpCol(PALETTE.lilac, PALETTE.rose, r.tint * 0.55);
+          const col = frac > 0.72
+            ? lerpCol(PALETTE.violet, PALETTE.lilac, 0.35)
+            : (k % 5 === 0 ? lerpCol(PALETTE.lilac, PALETTE.honey, 0.45) : baseCol);
+
+          ctx.save();
+          ctx.fillStyle = col;
+          ctx.shadowBlur = isMoonlit ? 10 : 6;
+          ctx.shadowColor = col;
+          ctx.globalAlpha = isMoonlit ? 0.88 : 0.82;
+
+          // Draw paired code-petal glyphs along the chain
+          ctx.fillText(r.chars[k * 2], px - spread * 0.55, py);
+          ctx.fillText(r.chars[k * 2 + 1], px + spread * 0.55, py + 2);
+          ctx.restore();
+        }
+      });
+
+      // 2. Draw Wind-Bending Code Grass Blades (cherry.py Meadow style)
+      const mossBase = isMoonlit ? PALETTE.mossNight : PALETTE.mossDay;
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      grassBlades.forEach((g) => {
+        const bx = g.xNorm * W;
+        const by = H + 4;
+        const push = windField(g.xNorm, t) * 34;
+
+        for (let i = 1; i <= g.segs; i++) {
+          const s = i / g.segs;
+          const bend = (g.lean * 22 + push) * s * s;
+          const x = bx + bend;
+          const y = by - g.height * s;
+          const ch = CODE_CHARS[(g.charOffset + i) % CODE_CHARS.length];
+
+          ctx.save();
+          ctx.fillStyle = `rgba(${Math.round(mossBase[0] * g.tone)}, ${Math.round(mossBase[1] * g.tone)}, ${Math.round(mossBase[2] * g.tone)}, ${0.42 + s * 0.45})`;
+          ctx.fillText(ch, x, y);
+          ctx.restore();
+        }
+      });
+
+      // 3. Draw Golden Code Fireflies
+      ctx.font = '500 12px "JetBrains Mono", monospace';
+      fireflies.forEach((f) => {
+        f.x += f.vx + Math.sin(t * 0.9 + f.phase) * 0.00015;
+        f.y += f.vy;
+        if (f.x < 0) f.x = 1;
+        if (f.x > 1) f.x = 0;
+        if (f.y < 0) f.y = 1;
+
+        const glow = 0.25 + 0.55 * Math.max(0, Math.sin(2.1 * t + f.phase));
         ctx.save();
-        ctx.globalAlpha = 0.25 + Math.sin(m.phase) * 0.3 + 0.2;
-        ctx.fillStyle = moteColor;
-        ctx.shadowBlur = isMoonlit ? 10 : 6;
-        ctx.shadowColor = moteColor;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = isMoonlit ? glow : glow * 0.7;
+        ctx.fillStyle = '#ffd27a';
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#ffd27a';
+        ctx.fillText(f.char, f.x * W, f.y * H);
         ctx.restore();
       });
 
-      // Smooth organic butterfly steering
+      // 4. Draw Natural Curved-Flight Glowing White Butterflies
       butterflies.forEach((b) => {
         b.bobPhase += 0.055;
         b.wingPhase += b.wingSpeed + b.boost * 0.22;
@@ -802,20 +648,17 @@
         const dtx = b.tx - b.x;
         const dty = b.ty - b.y;
         const distToTarget = Math.hypot(dtx, dty);
-
         if (b.turnTimer <= 0 || distToTarget < 45) {
-          const nt = newTarget();
+          const nt = randomTarget();
           b.tx = nt.tx;
           b.ty = nt.ty;
           b.turnTimer = 110 + Math.random() * 160;
         }
 
-        // Gentle curved steering toward target flower/canopy point
-        const steer = 0.025;
+        const steer = 0.024;
         b.vx += (dtx / Math.max(distToTarget, 1)) * steer;
         b.vy += (dty / Math.max(distToTarget, 1)) * steer + Math.sin(b.bobPhase) * 0.032;
 
-        // Soft scatter & brighter glow when cursor/touch approaches
         const dx = b.x - pointer.x;
         const dy = b.y - pointer.y;
         const dist = Math.hypot(dx, dy);
@@ -828,25 +671,13 @@
           b.boost = Math.max(0, b.boost - 0.02);
         }
 
-        // Air damping for smooth natural drift
         b.vx *= 0.96;
         b.vy *= 0.96;
-
         b.x += b.vx;
         b.y += b.vy;
 
         drawButterfly(b);
       });
-
-      // Cursor shimmer trail
-      for (let i = shimmers.length - 1; i >= 0; i--) {
-        const p = shimmers[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.alpha -= p.decay;
-        if (p.alpha <= 0) shimmers.splice(i, 1);
-        else drawSparkle(p.x, p.y, p.size, shimmerColor, p.alpha);
-      }
 
       requestAnimationFrame(animate);
     }
