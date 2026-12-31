@@ -199,4 +199,623 @@
       border: 2px solid var(--glass-edge);
       box-shadow:
         inset 0 0 42px rgba(196, 224, 255, 0.4),
-        inset 0 0 14px rgba(255, 255, 255
+        inset 0 0 14px rgba(255, 255, 255, 0.45),
+        0 0 38px rgba(176, 214, 255, 0.22);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 26px;
+      text-align: center;
+    }
+
+    /* Live Mirrored Camera Video */
+    #mirrorCamera {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1); /* True mirror flip */
+      filter: contrast(1.02) saturate(0.92) brightness(0.95);
+      opacity: 0.92;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Mystical Glass Tint & Subtle Diagonal Sheen */
+    .glass-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(128deg,
+          transparent 18%,
+          rgba(255, 255, 255, 0.14) 30%,
+          rgba(255, 255, 255, 0.04) 38%,
+          transparent 48%,
+          transparent 62%,
+          rgba(220, 240, 255, 0.1) 70%,
+          transparent 78%),
+        var(--glass-tint);
+      transition: background 0.6s ease;
+    }
+
+    /* Glowing Reflection Quote Overlay */
+    .reflection-text-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 88%;
+      pointer-events: none;
+    }
+
+    .mirror-quote {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+      line-height: 1.38;
+      color: var(--quote-color);
+      text-shadow: var(--quote-glow);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      margin-bottom: 12px;
+    }
+
+    .mirror-hint {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--quote-color);
+      opacity: 0.85;
+      text-shadow: 0 0 10px rgba(210, 232, 255, 0.85), 0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .camera-fallback-note {
+      font-size: 0.72rem;
+      margin-top: 10px;
+      opacity: 0.82;
+      color: var(--quote-color);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+      display: none;
+    }
+
+    /* Ornate Intricate SVG Frame Overlaid Around the Oval */
+    .ornate-frame-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Floating Bottom Bubble Navigation (Replaces Header) */
+    .floating-nav-bubble {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--pill-border);
+      box-shadow: 0 12px 32px rgba(4, 20, 18, 0.28);
+      max-width: 94vw;
+      transition: background 0.6s ease, border-color 0.6s ease;
+    }
+
+    .floating-nav-bubble a,
+    .floating-nav-bubble button {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--pill-ink);
+      text-decoration: none;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .floating-nav-bubble a:hover,
+    .floating-nav-bubble button:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: var(--pill-border);
+    }
+
+    .bubble-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--pill-border);
+      margin: 0 2px;
+    }
+
+    .floating-nav-bubble .theme-pill {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      font-weight: 600;
+    }
+
+    @media (max-width: 560px) {
+      .ornate-mirror-wrap {
+        width: 94vw;
+        height: 70vh;
+      }
+      .mirror-glass-portal {
+        width: 68%;
+        height: 70%;
+        padding: 18px;
+      }
+      .floating-nav-bubble a,
+      .floating-nav-bubble button {
+        padding: 6px 10px;
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="light-rays" aria-hidden="true"></div>
+
+  <!-- Wind-Swaying Botanical Flowers & Grass Foreground -->
+  <div class="garden-floor" aria-hidden="true">
+    <svg viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice">
+      <!-- Soft back foliage -->
+      <path d="M-20,280 Q140,180 340,245 T720,230 T1120,248 T1460,185 L1460,280 Z" fill="var(--leaf-2)" opacity="0.65" />
+
+      <!-- Left flower cluster -->
+      <g class="sway-slow">
+        <path d="M90,280 Q100,190 128,132" stroke="var(--leaf-1)" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="128" cy="128" r="14" fill="var(--flower-3)" />
+        <circle cx="116" cy="142" r="10" fill="var(--flower-3)" opacity="0.85" />
+        <circle cx="140" cy="146" r="11" fill="var(--flower-3)" opacity="0.9" />
+        <circle cx="128" cy="112" r="9" fill="var(--flower-3)" opacity="0.8" />
+        <circle cx="128" cy="128" r="4" fill="#fff8dc" />
+      </g>
+      <g class="sway-mid">
+        <path d="M180,280 Q175,210 198,162" stroke="var(--leaf-1)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="198" cy="158" r="15" fill="var(--flower-1)" />
+        <circle cx="198" cy="158" r="5" fill="#fff7d6" />
+        <path d="M230,280 Q245,220 268,186" stroke="var(--leaf-1)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="268" cy="182" r="11" fill="var(--flower-2)" />
+        <circle cx="268" cy="182" r="3.5" fill="#e8cfa0" />
+      </g>
+      <g class="sway-fast">
+        <path d="M40,280 Q50,210 22,168" stroke="var(--leaf-2)" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M310,280 Q320,235 304,205" stroke="var(--leaf-1)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="304" cy="202" r="10" fill="var(--flower-1)" opacity="0.9" />
+      </g>
+
+      <!-- Right flower cluster -->
+      <g class="sway-slow">
+        <path d="M1320,280 Q1305,190 1278,136" stroke="var(--leaf-1)" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="1278" cy="130" r="15" fill="var(--flower-3)" />
+        <circle cx="1264" cy="146" r="11" fill="var(--flower-3)" opacity="0.88" />
+        <circle cx="1294" cy="148" r="10" fill="var(--flower-3)" opacity="0.82" />
+        <circle cx="1278" cy="112" r="9" fill="var(--flower-3)" opacity="0.85" />
+      </g>
+      <g class="sway-mid">
+        <path d="M1210,280 Q1222,205 1196,158" stroke="var(--leaf-1)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="1196" cy="154" r="14" fill="var(--flower-1)" />
+        <circle cx="1196" cy="154" r="4.5" fill="#fff7d6" />
+        <path d="M1145,280 Q1135,222 1118,190" stroke="var(--leaf-1)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="1118" cy="186" r="12" fill="var(--flower-2)" />
+        <circle cx="1118" cy="186" r="3.5" fill="#e8cfa0" />
+      </g>
+      <g class="sway-fast">
+        <path d="M1390,280 Q1375,212 1408,162" stroke="var(--leaf-2)" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M1060,280 Q1050,240 1072,212" stroke="var(--leaf-1)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="1072" cy="208" r="9" fill="var(--flower-1)" opacity="0.9" />
+      </g>
+
+      <!-- Gentle swaying grass blades -->
+      <g class="sway-mid" fill="none" stroke="var(--leaf-1)" stroke-width="3" stroke-linecap="round">
+        <path d="M410,280 Q402,235 422,210" />
+        <path d="M490,280 Q502,240 486,218" />
+        <path d="M940,280 Q950,238 932,214" />
+        <path d="M995,280 Q985,235 1008,210" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Interactive Glowing White Butterflies, Fireflies/Stars & Cursor Shimmer Canvas -->
+  <canvas id="magicCanvas" aria-hidden="true"></canvas>
+
+  <!-- Center Stage: Oversized Ornate Mirror -->
+  <main class="mirror-stage">
+    <div id="mirror" class="ornate-mirror-wrap" role="button" tabindex="0" aria-label="Tap the mirror to reveal a new reflection">
+      <!-- Live Mirrored Camera Surface -->
+      <div class="mirror-glass-portal">
+        <video id="mirrorCamera" autoplay playsinline muted></video>
+        <div class="glass-veil"></div>
+
+        <div class="reflection-text-wrap">
+          <p id="mirrorQuote" class="mirror-quote">“You are both the wanderer and the lantern.”</p>
+          <span class="mirror-hint">Tap glass to reflect</span>
+          <p id="cameraFallback" class="camera-fallback-note">Allow camera access to see your live reflection</p>
+        </div>
+      </div>
+
+      <!-- Intricate Silver & Moonstone Filigree Frame -->
+      <svg class="ornate-frame-svg" viewBox="0 0 600 800" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="silverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="var(--frame-light)" />
+            <stop offset="45%" stop-color="var(--frame-mid)" />
+            <stop offset="75%" stop-color="var(--frame-light)" />
+            <stop offset="100%" stop-color="var(--frame-dark)" />
+          </linearGradient>
+          <radialGradient id="gemGrad" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="35%" stop-color="var(--gem-core)" />
+            <stop offset="100%" stop-color="var(--gem-deep)" />
+          </radialGradient>
+        </defs>
+
+        <!-- Main double oval bezel -->
+        <ellipse cx="300" cy="400" rx="206" ry="290" stroke="url(#silverGrad)" stroke-width="18" />
+        <ellipse cx="300" cy="400" rx="218" ry="302" stroke="var(--frame-dark)" stroke-width="2" opacity="0.65" />
+        <ellipse cx="300" cy="400" rx="194" ry="278" stroke="var(--frame-light)" stroke-width="2.2" opacity="0.85" />
+
+        <!-- Top Crown Filigree Scrollwork -->
+        <path d="M300,34 C318,74 340,86 382,82 C352,102 332,106 318,120 C356,118 394,132 426,162 C384,146 346,138 300,144 C254,138 216,146 174,162 C206,132 244,118 282,120 C268,106 248,102 218,82 C260,86 282,74 300,34 Z"
+              fill="url(#silverGrad)" stroke="var(--frame-dark)" stroke-width="2" stroke-linejoin="round" />
+        <!-- Side curling crown wings -->
+        <path d="M210,126 C172,104 148,122 146,154 C166,138 188,138 206,152" stroke="url(#silverGrad)" stroke-width="10" stroke-linecap="round" />
+        <path d="M390,126 C428,104 452,122 454,154 C434,138 412,138 394,152" stroke="url(#silverGrad)" stroke-width="10" stroke-linecap="round" />
+
+        <!-- Crown Moonstone Gem + Hanging Tear Drop -->
+        <ellipse cx="300" cy="94" rx="22" ry="29" fill="url(#gemGrad)" stroke="url(#silverGrad)" stroke-width="6" />
+        <line x1="300" y1="126" x2="300" y2="156" stroke="url(#silverGrad)" stroke-width="2.5" />
+        <circle cx="300" cy="164" r="7" fill="url(#gemGrad)" stroke="var(--frame-light)" stroke-width="2" />
+
+        <!-- Left Ornate Side Finial -->
+        <path d="M90,400 C62,380 54,368 46,400 C54,432 62,420 90,400 Z" fill="url(#silverGrad)" stroke="var(--frame-dark)" stroke-width="1.6"/>
+        <path d="M104,310 C68,268 72,226 108,214 C96,248 106,278 122,298" fill="none" stroke="url(#silverGrad)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M104,490 C68,532 72,574 108,586 C96,552 106,522 122,502" fill="none" stroke="url(#silverGrad)" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="88" cy="400" r="11" fill="url(#gemGrad)" stroke="var(--frame-light)" stroke-width="3" />
+
+        <!-- Right Ornate Side Finial -->
+        <path d="M510,400 C538,380 546,368 554,400 C546,432 538,420 510,400 Z" fill="url(#silverGrad)" stroke="var(--frame-dark)" stroke-width="1.6"/>
+        <path d="M496,310 C532,268 528,226 492,214 C504,248 494,278 478,298" fill="none" stroke="url(#silverGrad)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M496,490 C532,532 528,574 492,586 C504,552 494,522 478,502" fill="none" stroke="url(#silverGrad)" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="512" cy="400" r="11" fill="url(#gemGrad)" stroke="var(--frame-light)" stroke-width="3" />
+
+        <!-- Bottom Starburst & Filigree Base -->
+        <path d="M300,762 C276,720 242,714 198,690 C236,690 264,680 282,664 C244,672 204,656 172,626 C214,644 256,648 300,644 C344,648 386,644 428,626 C396,656 356,672 318,664 C336,680 364,690 402,690 C358,714 324,720 300,762 Z"
+              fill="url(#silverGrad)" stroke="var(--frame-dark)" stroke-width="2" stroke-linejoin="round" />
+        <!-- Starburst halo behind bottom gem -->
+        <polygon points="300,636 309,664 338,654 318,676 340,694 311,692 300,722 289,692 260,694 282,676 262,654 291,664"
+                 fill="url(#silverGrad)" stroke="var(--frame-dark)" stroke-width="1.2" />
+        <circle cx="300" cy="678" r="20" fill="url(#gemGrad)" stroke="var(--frame-light)" stroke-width="4" />
+      </svg>
+    </div>
+  </main>
+
+  <!-- Floating Bottom Bubble Navigation (No Whitewood Header or Map Link) -->
+  <nav class="floating-nav-bubble" aria-label="Realms">
+    <a href="fountain.html">Fountain</a>
+    <a href="menagerie.html">Menagerie</a>
+    <a href="herbarium.html">Herbarium</a>
+    <span class="bubble-sep" aria-hidden="true"></span>
+    <button id="themeToggle" class="theme-pill" type="button">🌙 Moonlit</button>
+  </nav>
+
+  <script>
+    /* =====================================================================
+       1. MOONLIT / DAYLIGHT THEME (Shared via localStorage)
+       ===================================================================== */
+    const themeToggle = document.getElementById('themeToggle');
+    let isMoonlit = localStorage.getItem('whitewood-theme') === 'moonlit';
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', isMoonlit ? 'moonlit' : 'daylight');
+      themeToggle.textContent = isMoonlit ? '☀️ Daylight' : '🌙 Moonlit';
+    }
+    applyTheme();
+
+    themeToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isMoonlit = !isMoonlit;
+      localStorage.setItem('whitewood-theme', isMoonlit ? 'moonlit' : 'daylight');
+      applyTheme();
+      playChime(isMoonlit ? 523.25 : 659.25);
+    });
+
+    /* =====================================================================
+       2. WEB AUDIO API WIND CHIMES
+       ===================================================================== */
+    let audioCtx = null;
+    function playChime(baseFreq = null) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const now = audioCtx.currentTime;
+      const notes = baseFreq ? [baseFreq] : [
+        scale[Math.floor(Math.random() * scale.length)],
+        scale[Math.floor(Math.random() * scale.length)]
+      ];
+
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.14);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + i * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 1.8);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 1.9);
+      });
+    }
+
+    /* =====================================================================
+       3. LIVE MIRROR CAMERA (Live reflection only — no capture/record)
+       ===================================================================== */
+    const videoEl = document.getElementById('mirrorCamera');
+    const fallbackNote = document.getElementById('cameraFallback');
+
+    async function startMirrorCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        fallbackNote.style.display = 'block';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user' },
+          audio: false
+        });
+        videoEl.srcObject = stream;
+      } catch (err) {
+        fallbackNote.style.display = 'block';
+      }
+    }
+    startMirrorCamera();
+
+    /* =====================================================================
+       4. REFLECTION QUOTES ON TAP
+       ===================================================================== */
+    const quotes = [
+      "“You are both the wanderer and the lantern.”",
+      "“Softness is not fragility; even mist reshapes the mountain.”",
+      "“Every unfinished sketch holds a door waiting to open.”",
+      "“Listen to what stays quiet when the wind settles.”",
+      "“What you seek in the forest is already glowing in your eyes.”"
+    ];
+    const mirror = document.getElementById('mirror');
+    const quoteEl = document.getElementById('mirrorQuote');
+    let qIdx = 0;
+
+    function nextReflection() {
+      quoteEl.style.opacity = '0';
+      quoteEl.style.transform = 'translateY(6px)';
+      playChime();
+      setTimeout(() => {
+        qIdx = (qIdx + 1) % quotes.length;
+        quoteEl.textContent = quotes[qIdx];
+        quoteEl.style.opacity = '1';
+        quoteEl.style.transform = 'translateY(0)';
+      }, 260);
+    }
+
+    mirror.addEventListener('click', nextReflection);
+    mirror.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        nextReflection();
+      }
+    });
+
+    /* =====================================================================
+       5. INTERACTIVE GLOWING WHITE BUTTERFLIES, STARS & CURSOR SHIMMERS
+       ===================================================================== */
+    const canvas = document.getElementById('magicCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+    const pointer = { x: -999, y: -999 };
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const stars = Array.from({ length: 70 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.9 + 0.7,
+      vx: (Math.random() - 0.5) * 0.18,
+      vy: (Math.random() - 0.5) * 0.18 - 0.06,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.03 + 0.012
+    }));
+
+    const butterflies = Array.from({ length: 11 }, (_, i) => ({
+      x: Math.random() * W,
+      y: Math.random() * H * 0.85,
+      vx: (Math.random() - 0.5) * 1.1,
+      vy: (Math.random() - 0.5) * 0.7,
+      wingPhase: Math.random() * Math.PI * 2,
+      wingSpeed: 0.18 + Math.random() * 0.08,
+      size: 11 + (i % 3) * 4,
+      boost: 0
+    }));
+
+    const shimmers = [];
+
+    function addShimmers(x, y) {
+      for (let i = 0; i < 2; i++) {
+        shimmers.push({
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: -0.4 - Math.random() * 0.8,
+          size: Math.random() * 3.8 + 1.8,
+          alpha: 1,
+          decay: 0.018 + Math.random() * 0.02
+        });
+      }
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      addShimmers(e.clientX, e.clientY);
+    });
+
+    function drawButterfly(b) {
+      const flap = Math.sin(b.wingPhase);
+      const wingScaleX = 0.25 + Math.abs(flap) * 0.75;
+      const angle = Math.atan2(b.vy, b.vx) * 0.35;
+
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(angle);
+
+      const glowColor = isMoonlit ? 'rgba(210, 234, 255, 0.95)' : 'rgba(255, 255, 248, 0.95)';
+      ctx.shadowBlur = 18 + b.boost * 18;
+      ctx.shadowColor = glowColor;
+      ctx.fillStyle = glowColor;
+
+      // Left Wing
+      ctx.save();
+      ctx.scale(wingScaleX, 1);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-b.size * 1.1, -b.size * 1.2, -b.size * 1.7, b.size * 0.1, 0, b.size * 0.25);
+      ctx.bezierCurveTo(-b.size * 1.2, b.size * 0.4, -b.size * 0.8, b.size * 1.15, 0, b.size * 0.25);
+      ctx.fill();
+      ctx.restore();
+
+      // Right Wing
+      ctx.save();
+      ctx.scale(wingScaleX, 1);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(b.size * 1.1, -b.size * 1.2, b.size * 1.7, b.size * 0.1, 0, b.size * 0.25);
+      ctx.bezierCurveTo(b.size * 1.2, b.size * 0.4, b.size * 0.8, b.size * 1.15, 0, b.size * 0.25);
+      ctx.fill();
+      ctx.restore();
+
+      // Tiny luminous core
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 1.6, b.size * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawSparkle(x, y, size, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.quadraticCurveTo(0, 0, size, 0);
+      ctx.quadraticCurveTo(0, 0, 0, size);
+      ctx.quadraticCurveTo(0, 0, -size, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -size);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+      const starColor = isMoonlit ? '#d8e8ff' : '#fffbe6';
+      const shimmerColor = isMoonlit ? '#cde0ff' : '#fff4c8';
+
+      // Drifting stars / pollen motes
+      stars.forEach((s) => {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.phase += s.speed;
+        if (s.x < 0) s.x = W;
+        if (s.x > W) s.x = 0;
+        if (s.y < 0) s.y = H;
+        if (s.y > H) s.y = 0;
+        const alpha = (isMoonlit ? 0.35 : 0.2) + Math.sin(s.phase) * 0.3 + 0.25;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = starColor;
+        ctx.shadowBlur = isMoonlit ? 10 : 6;
+        ctx.shadowColor = starColor;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Interactive glowing white butterflies
+      butterflies.forEach((b) => {
+        b.wingPhase += b.wingSpeed + b.boost * 0.22;
+
+        // Gentle flutter repulsion & extra glow near cursor/touch
+        const dx = b.x - pointer.x;
+        const dy = b.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 130 && dist > 1) {
+          const force = (130 - dist) / 130;
+          b.vx += (dx / dist) * force * 0.28;
+          b.vy += (dy / dist) * force * 0.28;
+          b.boost = Math.min(1, b.boost + 0.12);
+        } else {
+          b.boost = Math.max(0, b.boost - 0.02);
+        }
+
+        // Organic gentle wander
+        b.vx += (Math.random() - 0.5) * 0.06;
+        b.vy += (Math.random() - 0.5) * 0.06;
+
+        // Soft speed limit
+        const speed = Math.hypot(b.vx, b.vy);
+        const maxSpeed = 1.6 + b.boost * 2.2;
+        if (speed > maxSpeed) {
+          b.vx = (b.vx / speed) * maxSpeed;
+          b.vy = (b.vy / speed) * maxSpeed;
+        }
+
+        b.x += b.vx;
+        b.y += b.vy;
+
+        if (b.x < -30) b.x = W + 30;
+        if (b.x > W + 30) b.x = -30;
+        if (b.y < -30) b.y = H * 0.85;
+        if (b.y > H + 30) b.y = -20;
+
+        drawButterfly(b);
+      });
+
+      // Cursor shimmer trail
+      for (let i = shimmers.length - 1; i >= 0; i--) {
+        const p = shimmers[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) shimmers.splice(i, 1);
+        else drawSparkle(p.x, p.y, p.size, shimmerColor, p.alpha);
+      }
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
